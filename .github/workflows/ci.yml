@@ -59,9 +59,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            detect --source=/repo --verbose --redact
       - name: Trivy filesystem vulnerability scan
         uses: aquasecurity/trivy-action@0.28.0
         with:
