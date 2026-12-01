@@ -1,0 +1,72 @@
+# Evaluation & OCR/LLM Benchmark Plan
+
+## 1. Objective
+Empirically select the default extraction strategy for DocuFlow by benchmarking three swappable pipelines on a labelled evaluation set of Indian GST invoices, and publish reproducible accuracy, latency, and cost metrics.
+
+## 2. Strategies Compared
+| Strategy ID | Pipeline | How Evidence Boxes Are Obtained |
+|---|---|---|
+| **(a) `ocr_llm`** | PyMuPDF + PaddleOCR → Text-only LLM | Direct match to PaddleOCR block bounding boxes |
+| **(b) `vision_llm`** | PyMuPDF page images → Vision LLM | LLM-predicted coordinates or post-hoc text match (if available) |
+| **(c) `hybrid`** | PyMuPDF + PaddleOCR + Page Image → Vision LLM for extraction, fuzzy/exact match against PaddleOCR blocks for evidence bounding boxes | PaddleOCR bounding boxes matched to extracted field values |
+
+## 3. Sample Size & Composition (30–50 Labelled Invoices)
+Target dataset: **40–50 anonymized real-world Indian B2B/B2C GST invoices** stored in `benchmarks/fixtures/`:
+- **15 Digital PDFs** (e-invoices with IRN/QR, Tally/Zoho/ERP-generated PDFs, multi-page invoices).
+- **15 Scanned PDFs** (300 DPI and 150 DPI scans, stamps/signatures overlapping totals, skewed scans).
+- **10 Mobile Photos** (JPG/PNG, varied lighting, rotated 90°/180°, perspective distortion).
+- **5 Adversarial / Edge Cases** (corrupted PDF, duplicate invoice, prompt-injection text embedded in line item description, zero-tax / exempt HSN, interstate IGST vs. intrastate CGST+SGST).
+
+## 4. Labelling Format
+Each fixture `<doc_id>.pdf` (or `.jpg`/`.png`) is paired with `<doc_id>.ground_truth.json`:
+```json
+{
+  "doc_id": "inv_001",
+  "category": "scanned_pdf",
+  "expected_fields": {
+    "vendor_name": "Acme Traders Pvt Ltd",
+    "vendor_gstin": "27AABCU9603R1ZM",
+    "buyer_gstin": "29AABCT1234F1Z5",
+    "invoice_number": "AT/2026-27/0042",
+    "invoice_date": "2026-10-15",
+    "due_date": "2026-11-14",
+    "currency": "INR",
+    "place_of_supply": "29",
+    "subtotal_amount": "10000.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "1800.00",
+    "total_amount": "11800.00"
+  },
+  "expected_line_items": [
+    {
+      "description": "Industrial Valve 2-inch",
+      "hsn_sac": "8481",
+      "quantity": "10.0000",
+      "unit_price": "1000.00",
+      "taxable_value": "10000.00",
+      "igst_rate": "18.0000",
+      "igst_amount": "1800.00",
+      "total_amount": "11800.00"
+    }
+  ],
+  "expected_validation": {
+    "should_pass_all": true,
+    "expected_gst_type": "IGST"
+  }
+}
+```
+
+## 5. Evaluation Metrics
+1. **Field-Level Exact Match Accuracy**:
+   - Normalized string match for `vendor_gstin`, `invoice_number`, `invoice_date`, `currency`, `hsn_sac`.
+   - Exact `Decimal` match (within `0.01` INR) for monetary totals (`subtotal_amount`, `cgst_amount`, `sgst_amount`, `igst_amount`, `total_amount`).
+   - Token-level F1 / fuzzy similarity ($\ge 0.90$) for `vendor_name` and line item descriptions.
+2. **Evidence Box Hit Rate**: % of non-null extracted fields that resolve to a valid `(page_number, bbox)` containing the ground-truth text.
+3. **Straight-Through Rate (STR)**: % of valid invoices that pass all deterministic validation rules and meet confidence thresholds without human intervention.
+4. **Human-Review Rate**: % of invoices routed to `NEEDS_REVIEW` (including 100% of intentionally invalid/corrupted/prompt-injection fixtures).
+5. **Cost per Document (USD)**: Mean and p95 LLM API cost per invoice.
+6. **Latency (seconds)**: End-to-end p50 and p95 processing time (preprocess + OCR + LLM + validation).
+
+## 6. Decision Criteria (Phase 5)
+The benchmark runner (`benchmarks/scripts/run_benchmark.py`) will generate a Markdown/JSON report committed to `EVALUATION.md`. The default strategy will be selected to maximize **Field-Level Accuracy** and **Evidence Box Hit Rate** while keeping **Cost per Document** and **p95 Latency** within SMB unit economics.

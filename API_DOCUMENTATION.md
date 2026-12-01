@@ -1,0 +1,44 @@
+# API Documentation
+
+## Conventions
+- **Base URL**: `/api/v1`
+- **Authentication**:
+  - Browser sessions: `httpOnly`, `SameSite=Lax` (`Secure` in non-local envs) session cookie (`docflow_session`) + `X-CSRF-Token` header on state-changing requests.
+  - Programmatic access: `Authorization: Bearer df_live_<token>` (org-scoped API key, SHA-256 hashed at rest).
+- **Tenancy**: All endpoints resolve `organization_id` and bind PostgreSQL RLS context (`app.current_org_id`).
+- **Timestamps**: ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`).
+- **Monetary Values**: Serialized as decimal strings, never floating-point numbers.
+- **Request Tracing & Security Headers**: Every response includes `X-Request-ID`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+
+## Implemented Endpoints
+
+### System (Phase 1)
+- `GET /api/v1/health` — Liveness probe
+- `GET /api/v1/ready` — Readiness probe (PostgreSQL, Redis, S3/MinIO)
+
+### Authentication (Phase 2)
+- `POST /api/v1/auth/signup` — Register user, create organization, assign `owner` role, set session & CSRF cookies
+- `POST /api/v1/auth/login` — Authenticate with Argon2id password, set session & CSRF cookies
+- `POST /api/v1/auth/logout` — Revoke Redis session and clear cookies
+- `GET /api/v1/auth/me` — Return active user, organization, role, and CSRF token
+
+### Organizations, Members & Invitations (Phase 2)
+- `GET /api/v1/orgs/current` — Get active organization profile and settings
+- `PATCH /api/v1/orgs/current` — Update organization settings (`owner`/`admin` only)
+- `GET /api/v1/orgs/members` — List organization members
+- `PATCH /api/v1/orgs/members/{user_id}/role` — Update member role (`owner` required for `owner`/`admin` changes)
+- `POST /api/v1/orgs/invitations` — Create 7-day invitation token (`owner`/`admin` only)
+- `GET /api/v1/orgs/invitations` — List invitations (`owner`/`admin` only)
+- `POST /api/v1/orgs/invitations/accept` — Accept invitation token
+
+### API Keys & Audit Log (Phase 2)
+- `POST /api/v1/api-keys` — Create SHA-256 hashed org API key (`owner`/`admin` only)
+- `GET /api/v1/api-keys` — List org API keys (`owner`/`admin` only)
+- `DELETE /api/v1/api-keys/{key_id}` — Revoke org API key (`owner`/`admin` only)
+- `GET /api/v1/audit-events` — List append-only org audit events (`owner`/`admin` only)
+
+## Planned Endpoint Groups
+- `/api/v1/documents/*` *(Phase 3)*
+- `/api/v1/reviews/*` *(Phase 7)*
+- `/api/v1/exports/*` *(Phase 9)*
+- `/api/v1/usage/*` *(Phase 8–9)*
