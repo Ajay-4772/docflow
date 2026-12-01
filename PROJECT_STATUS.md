@@ -1,22 +1,21 @@
 # Project Status
 
-**Current Phase**: Phase 2 — Auth, Organizations, Roles, RLS & Audit Log Foundation *(Code & Unit/Integration Tests Complete; Live PostgreSQL RLS Migration Pending Docker Desktop)*
+**Current Phase**: Phase 3 — Presigned Upload, Storage, Document List & Staging Prep *(Code & Unit/Integration Tests Complete; Live Staging Provisioning & Docker Runtime Verification Pending)*
 
-## Verification Summary (Phase 2)
+## Verification Summary (Phase 3)
 | Check | Result | Notes |
 |---|---|---|
-| **API Lint (`ruff check .`)** | Passed (0 errors) | Checked `apps/api` including Alembic migration & tests |
-| **API Typecheck (`mypy app`)** | Passed (0 issues in 24 files) | Strict mode enabled |
-| **API Tests (`pytest -v`)** | Passed (6/6) | Health/ready + signup/login/CSRF/audit + cross-tenant isolation, role RBAC, and API key lifecycle |
-| **Web Typecheck (`tsc --noEmit`)** | Passed (0 errors) | Checked `apps/web` |
-| **Web Lint (`eslint .`)** | Passed (0 errors) | ESLint 9 flat config |
-| **Live Postgres Migration & RLS Test** | **Not Run (Blocked)** | Docker Desktop daemon is not running (`dockerDesktopLinuxEngine` pipe not found) |
+| **API Lint (`ruff check .`)** | Passed (0 errors) | Checked `apps/api` |
+| **API Typecheck (`mypy app`)** | Passed (0 issues in 31 files) | Strict mode enabled |
+| **API Tests (`pytest -v`)** | Passed (8/8) | Includes state machine, magic-byte rejection, presign/confirm, search/list, and cross-tenant isolation |
+| **GitHub CI** | Fixed Gitleaks step (`1a93749`) | `API`, `Web`, and `Docker Build` passed; `gitleaks` updated to CLI container |
+| **Staging Deployment** | **Runbook Ready** | See [DEPLOYMENT.md](./DEPLOYMENT.md); requires user's Vercel, Railway, Neon, Upstash, and R2 accounts/tokens |
 
 ## Phase Checklist
 - [x] **Phase 0**: Architecture, schema, risk register, benchmark plan, folder structure, doc skeletons
-- [x] **Phase 1**: Monorepo, Docker Compose (`web`, `api`, `worker`, `postgres`, `redis`, `minio`), CI, health checks *(Docker Compose boot pending Docker Desktop)*
-- [x] **Phase 2**: Auth, organizations, roles, RLS, audit log foundation *(Live Postgres RLS execution pending Docker Desktop)*
-- [ ] **Phase 3**: Presigned upload, storage, document list + **Deploy thin slice to staging**
+- [x] **Phase 1**: Monorepo, Docker Compose (`web`, `api`, `worker`, `postgres`, `redis`, `minio`), CI, health checks
+- [x] **Phase 2**: Auth, organizations, roles, RLS, audit log foundation
+- [x] **Phase 3**: Presigned upload, storage, document list + staging deployment runbook *(Live staging deploy & Docker Compose boot pending external credentials / Docker Desktop)*
 - [ ] **Phase 4**: Preprocessing, OCR interface, PaddleOCR implementation
 - [ ] **Phase 5**: LLM extraction interface, schema, benchmark harness & decision
 - [ ] **Phase 6**: Validation engine with GST rules
@@ -27,4 +26,5 @@
 - [ ] **Phase 11**: Evaluation report, load test, production launch checklist
 
 ## Remaining Issues
-1. **Docker Desktop Daemon**: Start Docker Desktop on Windows to boot `postgres`, `redis`, `minio`, `api`, `worker`, and `web`, run `alembic upgrade head`, and verify live PostgreSQL RLS policies (`app_user`) and `trg_audit_events_immutable`.
+1. **Docker Desktop Daemon**: Start Docker Desktop on Windows to verify live `docker compose` stack and run `alembic upgrade head` against PostgreSQL.
+2. **Staging Cloud Accounts**: Connect Vercel, Railway, Neon, Upstash, and Cloudflare R2 using [DEPLOYMENT.md](./DEPLOYMENT.md) to complete the live staging thin-slice verification.

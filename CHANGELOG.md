@@ -2,22 +2,26 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.4.0-phase3] - 2026-12-01
+### Added
+- `Document` model and Alembic migration `0002_phase3_documents` with `FORCE ROW LEVEL SECURITY` policy.
+- `StorageProvider` / `S3StorageProvider` (`boto3` presigned `PUT`/`GET`, `head_object`, range-read `get_header_bytes`).
+- Upload validation (`sanitize_filename`, extension/MIME matching, magic-byte verification for PDF/JPEG/PNG, duplicate SHA-256 detection) and `DocumentStatus` state machine.
+- Document API endpoints (`/api/v1/documents/presign`, `/{id}/confirm`, list with search/filter/pagination, and detail with signed preview URL).
+- Next.js frontend pages: `/documents`, `/documents/upload` (browser SHA-256 + direct S3 `PUT`), and `/documents/[id]`.
+- Staging startup script (`infra/scripts/migrate_and_start.sh`) and staging runbook in `DEPLOYMENT.md`.
+- Fixed GitHub Actions Gitleaks step to use the open-source Gitleaks CLI container.
+
 ## [0.3.0-phase2] - 2026-12-01
 ### Added
 - SQLAlchemy models (`Organization`, `User`, `Membership`, `Invitation`, `ApiKey`, `AuditEvent`) and Alembic migration `0001_phase2_auth_orgs_rls_audit` with unprivileged `app_user` role, `FORCE ROW LEVEL SECURITY` policies, and append-only `audit_events` trigger.
-- Hardened authentication (`Argon2id` password hashing, Redis-backed `httpOnly` session cookies, `X-CSRF-Token` validation, SHA-256 org API keys, and PostgreSQL `app.current_org_id` RLS context).
-- Domain modules and routes for `auth`, `orgs` (settings, members, invitations), `api_keys`, and `audit`.
+- Hardened authentication (`Argon2id`, Redis-backed `httpOnly` sessions, `X-CSRF-Token`, SHA-256 org API keys, and PostgreSQL RLS context).
 - Next.js frontend pages for `/login`, `/signup`, `/settings/team`, and `/audit`.
-- Automated tests covering signup, login, CSRF enforcement, cross-tenant isolation, role permissions, API key revocation, and audit trail logging.
 
 ## [0.2.0-phase1] - 2026-12-01
 ### Added
-- Initialized Git repository in `docflow/` with `.gitignore` and `.env.example`.
-- Scaffolded `apps/api` (FastAPI modular monolith, structured JSON logging, `RequestContextMiddleware` with `X-Request-ID` and security headers, `/api/v1/health`, `/api/v1/ready` probing Postgres/Redis/S3, Celery `ping` task, Alembic baseline, and pytest suite).
-- Scaffolded `apps/web` (Next.js 15.2.8 App Router, TypeScript, Tailwind CSS 3.4.17, ESLint 9, and live `SystemHealthPanel`).
-- Added Dockerfiles (`infra/docker/api.Dockerfile`, `infra/docker/web.Dockerfile`), `infra/docker/docker-compose.yml` (`postgres`, `redis`, `minio`, `minio-init`, `api`, `worker`, `web`), and GitHub Actions CI (`.github/workflows/ci.yml`).
+- Initialized Git repository, monorepo, FastAPI health/readiness probes, Celery worker, Next.js frontend, Docker Compose stack, and GitHub Actions CI.
 
 ## [0.1.0-phase0] - 2026-12-01
 ### Added
-- Initialized monorepo directory structure (`apps/web`, `apps/api`, `benchmarks`, `docs`, `infra`).
-- Completed Phase 0 architecture (`ARCHITECTURE.md`), database schema & RLS plan (`DATABASE_SCHEMA.md`), benchmark plan (`EVALUATION.md`), risk register (`docs/RISK_REGISTER.md`), ADRs (`docs/DECISIONS.md`), and documentation skeletons.
+- Completed Phase 0 architecture, database schema & RLS plan, benchmark plan, risk register, ADRs, and doc skeletons.

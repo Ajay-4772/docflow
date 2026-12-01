@@ -37,8 +37,13 @@
 - `DELETE /api/v1/api-keys/{key_id}` — Revoke org API key (`owner`/`admin` only)
 - `GET /api/v1/audit-events` — List append-only org audit events (`owner`/`admin` only)
 
+### Documents & Presigned Storage (Phase 3)
+- `POST /api/v1/documents/presign` — Validate filename/MIME/size, check SHA-256 duplicates, and issue 5-min presigned `PUT` URL (`owner`/`admin`/`reviewer`/`api_key`)
+- `POST /api/v1/documents/{document_id}/confirm` — Verify object in S3 (`head_object`), verify magic bytes (`%PDF-`, JPEG, PNG), persist `UPLOADED` document, log `document.upload`
+- `GET /api/v1/documents` — Search (`search`), filter (`status`), paginate (`limit`, `offset`) org-scoped documents
+- `GET /api/v1/documents/{document_id}` — Return document metadata + 5-min signed `GET` preview URL, log `document.view`
+
 ## Planned Endpoint Groups
-- `/api/v1/documents/*` *(Phase 3)*
 - `/api/v1/reviews/*` *(Phase 7)*
 - `/api/v1/exports/*` *(Phase 9)*
 - `/api/v1/usage/*` *(Phase 8–9)*
