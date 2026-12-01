@@ -2,6 +2,13 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.5.0-phase4] - 2026-12-01
+### Added
+- `DocumentPage` and `OcrResult` models and Alembic migration `0003_phase4_pages_ocr` with `FORCE ROW LEVEL SECURITY`.
+- Preprocessing pipeline (`PyMuPDF` digital PDF text detection & page rendering; `Pillow` EXIF orientation & dimension capping).
+- Swappable `OCRProvider` protocol, `EmbeddedTextOCRProvider`, and `PaddleOCRProvider` + dedicated `infra/docker/worker.Dockerfile`.
+- Celery `docflow.documents.process` task, `POST /api/v1/documents/{id}/process`, and `GET /api/v1/documents/{id}/ocr`.
+
 ## [0.4.0-phase3] - 2026-12-01
 ### Added
 - `Document` model and Alembic migration `0002_phase3_documents` with `FORCE ROW LEVEL SECURITY` policy.

@@ -1,9 +1,15 @@
-"""Celery application and baseline worker tasks."""
+"""Celery application and document processing worker tasks."""
+
+import uuid
 
 from celery import Celery
 
 from app.core.config import get_settings
+from app.core.database import SessionLocal
 from app.core.logging import configure_logging
+from app.core.storage import get_storage_provider
+from app.modules.ocr.pipeline import run_ocr_pipeline
+from app.modules.ocr.provider import get_ocr_provider
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -30,3 +36,22 @@ celery_app.conf.update(
 def ping() -> str:
     """Health-check task for worker liveness verification."""
     return "pong"
+
+
+@celery_app.task(
+    name="docflow.documents.process",
+    bind=True,
+    max_retries=2,
+    default_retry_delay=10,
+)  # type: ignore[misc]
+def process_document_task(self: object, document_id: str, organization_id: str) -> dict[str, str]:
+    """Run preprocessing and OCR for an uploaded document."""
+    with SessionLocal() as db:
+        doc = run_ocr_pipeline(
+            db,
+            get_storage_provider(),
+            get_ocr_provider(),
+            document_id=uuid.UUID(document_id),
+            organization_id=uuid.UUID(organization_id),
+        )
+        return {"document_id": str(doc.id), "status": doc.status}

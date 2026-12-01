@@ -91,7 +91,7 @@ services:
   worker:
     build:
       context: ../..
-      dockerfile: infra/docker/api.Dockerfile
+      dockerfile: infra/docker/worker.Dockerfile
     restart: unless-stopped
     command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
     env_file:

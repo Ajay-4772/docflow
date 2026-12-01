@@ -76,3 +76,38 @@ class DocumentListOut(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class OcrBlockOut(BaseModel):
+    """Serialized OCR block with bounding box."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    ocr_engine: str
+    block_index: int
+    text: str
+    bbox: dict[str, float]
+    confidence: Decimal | None
+
+
+class DocumentPageOcrOut(BaseModel):
+    """Rendered page metadata with signed URL and OCR blocks."""
+
+    page_number: int
+    width_px: int
+    height_px: int
+    rotation_applied: int
+    has_embedded_text: bool
+    render_url: str
+    blocks: list[OcrBlockOut]
+
+
+class DocumentOcrOut(BaseModel):
+    """All pages and OCR results for a document."""
+
+    document_id: uuid.UUID
+    status: str
+    page_count: int | None
+    is_digital_pdf: bool | None
+    pages: list[DocumentPageOcrOut]

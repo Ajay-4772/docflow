@@ -2,17 +2,23 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.storage import StorageProvider, get_storage_provider
+from app.models.document import Document
+from app.models.ocr import DocumentPage, OcrResult
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
 from app.modules.documents.schemas import (
     ConfirmUploadRequest,
     DocumentDetailOut,
     DocumentListOut,
+    DocumentOcrOut,
     DocumentOut,
+    DocumentPageOcrOut,
+    OcrBlockOut,
     PresignUploadRequest,
     PresignUploadResponse,
 )
@@ -23,6 +29,8 @@ from app.modules.documents.service import (
     get_document_with_preview,
     list_documents,
 )
+from app.modules.ocr.pipeline import queue_document_processing
+from app.workers.celery_app import process_document_task
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
@@ -110,4 +118,92 @@ def get_document_detail(
         **base,
         preview_url=preview_url,
         preview_expires_in=PRESIGN_TTL_SECONDS,
+    )
+
+
+@router.post(
+    "/{document_id}/process",
+    response_model=DocumentOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def trigger_document_processing(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
+    db: Session = Depends(get_db),
+) -> DocumentOut:
+    """Queue an UPLOADED or FAILED document for background preprocessing and OCR."""
+    doc = queue_document_processing(
+        db,
+        document_id=document_id,
+        organization_id=actor.organization_id,
+        actor_user_id=actor.user_id,
+    )
+    process_document_task.delay(str(doc.id), str(actor.organization_id))
+    return DocumentOut.model_validate(doc)
+
+
+@router.get("/{document_id}/ocr", response_model=DocumentOcrOut)
+def get_document_ocr(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+    storage: StorageProvider = Depends(get_storage_provider),
+) -> DocumentOcrOut:
+    """Return preprocessed page renders and OCR blocks for a document."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    pages = list(
+        db.scalars(
+            select(DocumentPage)
+            .where(
+                DocumentPage.document_id == doc.id,
+                DocumentPage.organization_id == actor.organization_id,
+            )
+            .order_by(DocumentPage.page_number)
+        ).all()
+    )
+    blocks = list(
+        db.scalars(
+            select(OcrResult)
+            .where(
+                OcrResult.document_id == doc.id,
+                OcrResult.organization_id == actor.organization_id,
+            )
+            .order_by(OcrResult.block_index)
+        ).all()
+    )
+    blocks_by_page: dict[uuid.UUID, list[OcrBlockOut]] = {}
+    for b in blocks:
+        blocks_by_page.setdefault(b.document_page_id, []).append(OcrBlockOut.model_validate(b))
+
+    page_outs = [
+        DocumentPageOcrOut(
+            page_number=p.page_number,
+            width_px=p.width_px,
+            height_px=p.height_px,
+            rotation_applied=p.rotation_applied,
+            has_embedded_text=p.has_embedded_text,
+            render_url=storage.generate_presigned_get(
+                key=p.render_storage_key,
+                filename=f"page_{p.page_number}.png",
+                expires_in=PRESIGN_TTL_SECONDS,
+            ),
+            blocks=blocks_by_page.get(p.id, []),
+        )
+        for p in pages
+    ]
+
+    return DocumentOcrOut(
+        document_id=doc.id,
+        status=doc.status,
+        page_count=doc.page_count,
+        is_digital_pdf=doc.is_digital_pdf,
+        pages=page_outs,
     )

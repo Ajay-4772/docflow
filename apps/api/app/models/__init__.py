@@ -9,13 +9,16 @@ from app.models.identity import (
     Organization,
     User,
 )
+from app.models.ocr import DocumentPage, OcrResult
 
 __all__ = [
     "ApiKey",
     "AuditEvent",
     "Document",
+    "DocumentPage",
     "Invitation",
     "Membership",
+    "OcrResult",
     "Organization",
     "User",
 ]

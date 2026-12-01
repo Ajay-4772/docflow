@@ -43,6 +43,10 @@ class StorageProvider(Protocol):
 
     def get_header_bytes(self, key: str, num_bytes: int = 16) -> bytes: ...
 
+    def get_bytes(self, key: str) -> bytes: ...
+
+    def put_bytes(self, *, key: str, data: bytes, content_type: str) -> None: ...
+
     def delete_object(self, key: str) -> None: ...
 
 
@@ -137,6 +141,22 @@ class S3StorageProvider:
             return bytes(body.read(num_bytes))
         finally:
             body.close()
+
+    def get_bytes(self, key: str) -> bytes:
+        resp = self._internal.get_object(Bucket=self._bucket, Key=key)
+        body = resp["Body"]
+        try:
+            return bytes(body.read())
+        finally:
+            body.close()
+
+    def put_bytes(self, *, key: str, data: bytes, content_type: str) -> None:
+        self._internal.put_object(
+            Bucket=self._bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
 
     def delete_object(self, key: str) -> None:
         self._internal.delete_object(Bucket=self._bucket, Key=key)

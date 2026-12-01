@@ -42,6 +42,8 @@
 - `POST /api/v1/documents/{document_id}/confirm` — Verify object in S3 (`head_object`), verify magic bytes (`%PDF-`, JPEG, PNG), persist `UPLOADED` document, log `document.upload`
 - `GET /api/v1/documents` — Search (`search`), filter (`status`), paginate (`limit`, `offset`) org-scoped documents
 - `GET /api/v1/documents/{document_id}` — Return document metadata + 5-min signed `GET` preview URL, log `document.view`
+- `POST /api/v1/documents/{document_id}/process` — Queue `UPLOADED` or `FAILED` document for preprocessing & OCR (`202 Accepted`)
+- `GET /api/v1/documents/{document_id}/ocr` — Return preprocessed page renders (signed URLs) and OCR text blocks with bounding boxes
 
 ## Planned Endpoint Groups
 - `/api/v1/reviews/*` *(Phase 7)*
