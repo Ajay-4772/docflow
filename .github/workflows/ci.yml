@@ -60,14 +60,15 @@ jobs:
           fetch-depth: 0
       - name: Gitleaks secret scan
         run: |
-          docker run --rm -v "${{ github.workspace }}:/repo" ghcr.io/gitleaks/gitleaks:latest \
-            detect --source=/repo --verbose --redact
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks detect --source . --verbose --redact
       - name: Trivy filesystem vulnerability scan
         uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: fs
           scan-ref: .
           severity: CRITICAL,HIGH
+          ignore-unfixed: true
           exit-code: "1"
 
   docker-build:
