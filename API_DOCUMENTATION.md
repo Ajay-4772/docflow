@@ -57,5 +57,7 @@
 - `GET /api/v1/usage/summary` — Return organization quota limits, current month pages processed, estimated spend (`INR`), concurrent jobs, and LLM kill switch state
 - `PATCH /api/v1/usage/controls` — Toggle organization-level LLM processing kill switch (`llm_kill_switch`, `owner`/`admin` only)
 
-## Planned Endpoint Groups
-- `/api/v1/exports/*` *(Phase 9)*
+### Exports & Dashboard (Phase 9)
+- `GET /api/v1/exports/documents/{document_id}?format=json|csv|tally_xml` — Export a processed invoice in canonical JSON, formula-safe CSV, or Tally Prime XML Purchase Voucher format (audited)
+- `GET /api/v1/exports/batch.csv` — Export organization invoice summary as CSV (supports optional `?status=` filter, audited)
+- `GET /api/v1/documents/stats/summary` — Return document counts by status and total approved invoice value for the dashboard

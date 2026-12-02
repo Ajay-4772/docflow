@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, downloadApiFile } from "@/lib/api";
 
 type DocumentDetail = {
   id: string;
@@ -52,6 +52,24 @@ export default function DocumentDetailPage() {
     }
   }
 
+  async function handleExport(fmt: "json" | "csv" | "tally_xml") {
+    if (!params?.id) return;
+    setError(null);
+    const ext = fmt === "tally_xml" ? "xml" : fmt;
+    try {
+      await downloadApiFile(
+        `/api/v1/exports/documents/${params.id}?format=${fmt}`,
+        `invoice-${params.id}.${ext}`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export failed");
+    }
+  }
+
+  const isExportable =
+    doc &&
+    ["EXTRACTION_COMPLETED", "VALIDATING", "NEEDS_REVIEW", "APPROVED"].includes(doc.status);
+
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
@@ -61,7 +79,7 @@ export default function DocumentDetailPage() {
           </h1>
           <p className="font-mono text-xs text-gray-500">{params?.id}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {doc && (doc.status === "UPLOADED" || doc.status === "FAILED") && (
             <button
               type="button"
@@ -71,6 +89,31 @@ export default function DocumentDetailPage() {
             >
               {processing ? "Queueing..." : "Process Invoice"}
             </button>
+          )}
+          {isExportable && (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleExport("json")}
+                className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleExport("csv")}
+                className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleExport("tally_xml")}
+                className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Tally XML
+              </button>
+            </>
           )}
           {doc && (
             <Link

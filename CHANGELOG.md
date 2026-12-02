@@ -2,6 +2,12 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.10.0-phase9] - 2026-12-02
+### Added
+- Export module (`app/modules/exports/`) supporting canonical JSON, formula-safe CSV, Tally Prime XML Purchase Vouchers, and batch CSV (`GET /api/v1/exports/documents/{id}`, `GET /api/v1/exports/batch.csv`), with audit logging (`document.exported`, `document.batch_exported`).
+- Dashboard stats endpoint (`GET /api/v1/documents/stats/summary`).
+- Next.js Operations Dashboard (`/dashboard`), Usage & Quotas control page (`/settings/usage`), and JSON/CSV/Tally XML download buttons on `/documents/[id]`.
+
 ## [0.9.0-phase8] - 2026-12-02
 ### Added
 - `UsageRecord` model and Alembic migration `0007_phase8_usage_quotas` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).

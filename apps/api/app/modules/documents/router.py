@@ -1,9 +1,11 @@
 """Document API routes: presign, confirm, list, detail."""
 
 import uuid
+from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -108,6 +110,40 @@ def get_documents(
         total=total,
         limit=limit,
         offset=offset,
+    )
+
+
+class DocumentStatsOut(BaseModel):
+    """Organization document status counts and approved value summary."""
+
+    total_documents: int
+    by_status: dict[str, int]
+    approved_total_amount: Decimal
+
+
+@router.get("/stats/summary", response_model=DocumentStatsOut)
+def get_document_stats(
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> DocumentStatsOut:
+    """Return document counts by status and total approved invoice value."""
+    rows = db.execute(
+        select(Document.status, func.count(Document.id))
+        .where(Document.organization_id == actor.organization_id)
+        .group_by(Document.status)
+    ).all()
+    by_status = {str(status_val): int(cnt) for status_val, cnt in rows}
+    total_documents = sum(by_status.values())
+    approved_sum = db.scalar(
+        select(func.coalesce(func.sum(Document.total_amount), 0)).where(
+            Document.organization_id == actor.organization_id,
+            Document.status == "APPROVED",
+        )
+    )
+    return DocumentStatsOut(
+        total_documents=total_documents,
+        by_status=by_status,
+        approved_total_amount=Decimal(str(approved_sum or 0)),
     )
 
 

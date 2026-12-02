@@ -63,6 +63,18 @@ export default function DocumentsListPage() {
         </div>
         <div className="flex items-center gap-3">
           <Link
+            href="/dashboard"
+            className="text-sm font-medium text-gray-600 hover:text-gray-900"
+          >
+            Dashboard
+          </Link>
+          <Link
+            href="/settings/usage"
+            className="text-sm font-medium text-gray-600 hover:text-gray-900"
+          >
+            Usage
+          </Link>
+          <Link
             href="/settings/team"
             className="text-sm font-medium text-gray-600 hover:text-gray-900"
           >
