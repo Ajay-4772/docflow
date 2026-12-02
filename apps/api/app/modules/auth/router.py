@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import rate_limit
 from app.core.security import (
     CSRF_COOKIE_NAME,
     SESSION_COOKIE_NAME,
@@ -46,7 +47,12 @@ def _set_auth_cookies(response: Response, session_token: str, csrf_token: str) -
     )
 
 
-@router.post("/signup", response_model=AuthUserOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/signup",
+    response_model=AuthUserOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit(scope="auth_signup", limit=10, window_seconds=60))],
+)
 def signup(
     payload: SignupRequest,
     request: Request,
@@ -69,7 +75,11 @@ def signup(
     )
 
 
-@router.post("/login", response_model=AuthUserOut)
+@router.post(
+    "/login",
+    response_model=AuthUserOut,
+    dependencies=[Depends(rate_limit(scope="auth_login", limit=20, window_seconds=60))],
+)
 def login(
     payload: LoginRequest,
     request: Request,

@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     llm_model: str = "gemini-2.5-flash"
     extraction_strategy: str = "hybrid"
     gemini_api_key: str = ""
+    global_llm_kill_switch: bool = False
+    max_concurrent_jobs_per_org: int = 5
 
     sentry_dsn: str = ""
 

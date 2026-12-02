@@ -19,6 +19,7 @@ from app.modules.documents.state_machine import (
 )
 from app.modules.ocr.preprocess import PreprocessingError, preprocess_document
 from app.modules.ocr.provider import EmbeddedTextOCRProvider, OCRProvider
+from app.modules.quota.service import check_org_processing_quota
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,8 @@ def queue_document_processing(
     organization_id: uuid.UUID,
     actor_user_id: uuid.UUID | None = None,
 ) -> Document:
-    """Transition UPLOADED/FAILED -> QUEUED."""
+    """Transition UPLOADED/FAILED -> QUEUED after enforcing org quotas."""
+    check_org_processing_quota(db, organization_id)
     doc = db.scalar(
         select(Document).where(
             Document.id == document_id,

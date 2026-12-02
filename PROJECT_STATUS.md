@@ -1,6 +1,6 @@
 # Project Status
 
-**Current Phase**: Phase 7 — Review UI with Evidence Overlays & Correction History *(Complete)*
+**Current Phase**: Phase 8 — Celery Retries, Idempotency, Quotas, Rate Limits & Cost Tracking *(Complete)*
 
 ## Phase Checklist
 - [x] **Phase 0**: Architecture, schema, risk register, benchmark plan, folder structure, doc skeletons
@@ -11,7 +11,7 @@
 - [x] **Phase 5**: LLM extraction interface, schema, benchmark harness & decision (`hybrid` selected via `ADR-005`)
 - [x] **Phase 6**: Validation engine with GST rules
 - [x] **Phase 7**: Review UI with evidence overlays and correction history
-- [ ] **Phase 8**: Celery workers, retries, idempotency, quotas, rate limits, cost tracking
+- [x] **Phase 8**: Celery workers, retries, idempotency, quotas, rate limits, cost tracking
 - [ ] **Phase 9**: Exports (JSON, CSV, Tally XML), dashboard, usage pages
 - [ ] **Phase 10**: Security hardening, malware scanning, prompt-injection tests, privacy/retention, backup/restore test
 - [ ] **Phase 11**: Evaluation report, load test, production launch checklist

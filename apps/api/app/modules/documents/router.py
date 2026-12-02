@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import rate_limit
 from app.core.storage import StorageProvider, get_storage_provider
 from app.models.document import Document
 from app.models.extraction import ExtractedField, ExtractionRun, LineItem
@@ -44,7 +45,11 @@ from app.workers.celery_app import process_document_task
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
-@router.post("/presign", response_model=PresignUploadResponse)
+@router.post(
+    "/presign",
+    response_model=PresignUploadResponse,
+    dependencies=[Depends(rate_limit(scope="docs_presign", limit=60, window_seconds=60))],
+)
 def presign_upload(
     payload: PresignUploadRequest,
     actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
@@ -134,6 +139,7 @@ def get_document_detail(
     "/{document_id}/process",
     response_model=DocumentOut,
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(rate_limit(scope="docs_process", limit=30, window_seconds=60))],
 )
 def trigger_document_processing(
     document_id: uuid.UUID,

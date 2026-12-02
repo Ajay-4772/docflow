@@ -12,6 +12,7 @@ from app.models.identity import (
 )
 from app.models.ocr import DocumentPage, OcrResult
 from app.models.review import FieldCorrection, Review
+from app.models.usage import UsageRecord
 from app.models.validation import ValidationResult
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "OcrResult",
     "Organization",
     "Review",
+    "UsageRecord",
     "User",
     "ValidationResult",
 ]

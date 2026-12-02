@@ -2,6 +2,13 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.9.0-phase8] - 2026-12-02
+### Added
+- `UsageRecord` model and Alembic migration `0007_phase8_usage_quotas` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).
+- Quota, concurrency, LLM spend cap, and per-org/global kill switch enforcement (`app/modules/quota/`), plus `GET /api/v1/usage/summary` and `PATCH /api/v1/usage/controls`.
+- Redis fixed-window rate limiter (`app/core/rate_limit.py`) applied to signup, login, presign, and process endpoints.
+- Celery exponential-backoff jitter retries and idempotent `record_document_usage` in `app/workers/celery_app.py`.
+
 ## [0.8.0-phase7] - 2026-12-02
 ### Added
 - `Review` and append-only `FieldCorrection` models and Alembic migration `0006_phase7_reviews_corrections` with `FORCE ROW LEVEL SECURITY` and immutability trigger (`trg_field_corrections_immutable`), applied to Neon staging.

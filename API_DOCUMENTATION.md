@@ -53,7 +53,9 @@
 - `POST /api/v1/documents/{document_id}/review/decision` — Approve or reject `NEEDS_REVIEW` document, enforcing separation of duties (`owner`/`admin`/`reviewer`)
 - `GET /api/v1/documents/{document_id}/review/history` — Return `reviews` and immutable `field_corrections` history
 
+### Usage, Quotas & Kill Switch Controls (Phase 8)
+- `GET /api/v1/usage/summary` — Return organization quota limits, current month pages processed, estimated spend (`INR`), concurrent jobs, and LLM kill switch state
+- `PATCH /api/v1/usage/controls` — Toggle organization-level LLM processing kill switch (`llm_kill_switch`, `owner`/`admin` only)
+
 ## Planned Endpoint Groups
-- `/api/v1/reviews/*` *(Phase 7)*
 - `/api/v1/exports/*` *(Phase 9)*
-- `/api/v1/usage/*` *(Phase 8–9)*

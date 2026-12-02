@@ -1,18 +1,22 @@
 """Celery application and document processing worker tasks."""
 
 import uuid
+from decimal import Decimal
 
 from celery import Celery
+from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.logging import configure_logging
 from app.core.observability import init_sentry
 from app.core.storage import get_storage_provider
+from app.models.extraction import ExtractionRun
 from app.modules.extraction.pipeline import run_extraction_pipeline
 from app.modules.extraction.provider import ExtractionStrategy, get_extraction_provider
 from app.modules.ocr.pipeline import run_ocr_pipeline
 from app.modules.ocr.provider import get_ocr_provider
+from app.modules.quota.service import record_document_usage
 from app.modules.validation.pipeline import run_validation_pipeline
 
 settings = get_settings()
@@ -46,11 +50,14 @@ def ping() -> str:
 @celery_app.task(
     name="docflow.documents.process",
     bind=True,
-    max_retries=2,
-    default_retry_delay=10,
+    autoretry_for=(OSError, ConnectionError, TimeoutError),
+    retry_backoff=True,
+    retry_backoff_max=60,
+    retry_jitter=True,
+    max_retries=3,
 )  # type: ignore[misc]
 def process_document_task(self: object, document_id: str, organization_id: str) -> dict[str, str]:
-    """Run preprocessing, OCR, and LLM extraction (if configured) for a document."""
+    """Run preprocessing, OCR, LLM extraction, validation, and usage recording."""
     storage = get_storage_provider()
     doc_uuid = uuid.UUID(document_id)
     org_uuid = uuid.UUID(organization_id)
@@ -77,4 +84,18 @@ def process_document_task(self: object, document_id: str, organization_id: str) 
                 document_id=doc_uuid,
                 organization_id=org_uuid,
             )
+
+        latest_run = db.scalar(
+            select(ExtractionRun)
+            .where(ExtractionRun.document_id == doc.id)
+            .order_by(ExtractionRun.created_at.desc())
+            .limit(1)
+        )
+        record_document_usage(
+            db,
+            organization_id=org_uuid,
+            document_id=doc.id,
+            pages_processed=doc.page_count or 0,
+            llm_cost_usd=latest_run.cost_usd if latest_run else Decimal("0"),
+        )
         return {"document_id": str(doc.id), "status": doc.status}
