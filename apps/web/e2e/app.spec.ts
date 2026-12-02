@@ -18,6 +18,8 @@ test.describe("DocuFlow Web E2E", () => {
     await expect(page.getByRole("main").getByRole("link", { name: "Log in" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
 
+    await expect(page.locator('video[src="/demo.mp4"]')).toBeVisible();
+    await page.getByRole("button", { name: "Interactive" }).click();
     await page.getByRole("button", { name: "3. Export to Tally" }).first().click();
     await expect(page.locator("pre")).toContainText("<VOUCHER");
 
