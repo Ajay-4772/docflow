@@ -2,6 +2,13 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.11.0-phase10] - 2026-12-02
+### Added
+- Malware & active-PDF-payload scanner (`app/core/malware.py`) wired into `confirm_upload` (blocks EICAR and `/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile` payloads, deletes unsafe objects, records `document.malware_blocked`).
+- Prompt-injection delimiter breakout sanitization in `app/modules/extraction/prompts.py`.
+- Document retention policy (`DEFAULT_RETENTION_DAYS=365`, `retention_expires_at`) and purge service/endpoint (`POST /api/v1/documents/retention/purge`).
+- Security, retention, and backup/restore documentation (`docs/SECURITY_AND_RETENTION.md`) and Phase 10 test suite (`tests/test_phase10_security_retention.py`).
+
 ## [0.10.0-phase9] - 2026-12-02
 ### Added
 - Export module (`app/modules/exports/`) supporting canonical JSON, formula-safe CSV, Tally Prime XML Purchase Vouchers, and batch CSV (`GET /api/v1/exports/documents/{id}`, `GET /api/v1/exports/batch.csv`), with audit logging (`document.exported`, `document.batch_exported`).

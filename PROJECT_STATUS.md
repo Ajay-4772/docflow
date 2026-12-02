@@ -1,6 +1,6 @@
 # Project Status
 
-**Current Phase**: Phase 9 — Exports (JSON, CSV, Tally XML), Dashboard & Usage Pages *(Complete)*
+**Current Phase**: Phase 10 — Security Hardening, Malware Scanning, Prompt-Injection Tests & Retention *(Complete)*
 
 ## Phase Checklist
 - [x] **Phase 0**: Architecture, schema, risk register, benchmark plan, folder structure, doc skeletons
@@ -13,7 +13,7 @@
 - [x] **Phase 7**: Review UI with evidence overlays and correction history
 - [x] **Phase 8**: Celery workers, retries, idempotency, quotas, rate limits, cost tracking
 - [x] **Phase 9**: Exports (JSON, CSV, Tally XML), dashboard, usage pages
-- [ ] **Phase 10**: Security hardening, malware scanning, prompt-injection tests, privacy/retention, backup/restore test
+- [x] **Phase 10**: Security hardening, malware scanning, prompt-injection tests, privacy/retention, backup/restore test
 - [ ] **Phase 11**: Evaluation report, load test, production launch checklist
 
 ## Remaining Issues / Prerequisites

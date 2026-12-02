@@ -1,14 +1,17 @@
 """Document upload, confirmation, listing, and signed-URL retrieval service."""
 
 import uuid
+from datetime import timedelta
 
 from fastapi import HTTPException, Request, status
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.malware import MalwareScanner, SignatureMalwareScanner
 from app.core.storage import StorageProvider
 from app.models.document import Document
+from app.models.identity import utcnow
 from app.modules.audit.service import record_audit_event
 from app.modules.auth.deps import ActorContext
 from app.modules.documents.schemas import (
@@ -73,6 +76,7 @@ def confirm_upload(
     actor: ActorContext,
     payload: ConfirmUploadRequest,
     request: Request | None = None,
+    malware_scanner: MalwareScanner | None = None,
 ) -> Document:
     """Verify uploaded object in S3 (existence, size, magic bytes) and persist Document."""
     settings = get_settings()
@@ -104,6 +108,33 @@ def confirm_upload(
         storage.delete_object(payload.storage_key)
         raise
 
+    scanner = malware_scanner or SignatureMalwareScanner()
+    if hasattr(storage, "get_bytes"):
+        raw_bytes = storage.get_bytes(payload.storage_key)
+    else:
+        raw_bytes = storage.get_header_bytes(
+            payload.storage_key, num_bytes=max(meta.content_length, 16)
+        )
+    scan_result = scanner.scan_bytes(raw_bytes, canonical_mime)
+    if not scan_result.clean:
+        storage.delete_object(payload.storage_key)
+        record_audit_event(
+            db,
+            event_type="document.malware_blocked",
+            organization_id=actor.organization_id,
+            actor_user_id=actor.user_id,
+            actor_api_key_id=actor.api_key_id,
+            resource_type="document",
+            resource_id=document_id,
+            request=request,
+            metadata={"filename": safe_name, "detail": scan_result.detail},
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=scan_result.detail,
+        )
+
     sha_norm = payload.file_sha256.lower()
     dup_id = db.scalar(
         select(Document.id)
@@ -125,8 +156,10 @@ def confirm_upload(
         mime_type=canonical_mime,
         file_size_bytes=meta.content_length,
         file_sha256=sha_norm,
+        malware_scan_status=scan_result.status,
         status=DocumentStatus.UPLOADED.value,
         duplicate_of_document_id=dup_id,
+        retention_expires_at=utcnow() + timedelta(days=settings.default_retention_days),
     )
     db.add(doc)
     db.flush()

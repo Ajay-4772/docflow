@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     s3_use_ssl: bool = False
 
     max_upload_size_bytes: int = 20 * 1024 * 1024  # 20 MB
+    default_retention_days: int = 365
 
     llm_provider: str = "gemini"
     llm_model: str = "gemini-2.5-flash"

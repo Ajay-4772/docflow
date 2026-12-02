@@ -61,3 +61,6 @@
 - `GET /api/v1/exports/documents/{document_id}?format=json|csv|tally_xml` — Export a processed invoice in canonical JSON, formula-safe CSV, or Tally Prime XML Purchase Voucher format (audited)
 - `GET /api/v1/exports/batch.csv` — Export organization invoice summary as CSV (supports optional `?status=` filter, audited)
 - `GET /api/v1/documents/stats/summary` — Return document counts by status and total approved invoice value for the dashboard
+
+### Security & Retention (Phase 10)
+- `POST /api/v1/documents/retention/purge` — Purge expired documents (`retention_expires_at <= now`) from PostgreSQL and object storage (`owner`/`admin` only, audited)

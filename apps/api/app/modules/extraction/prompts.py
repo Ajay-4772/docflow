@@ -15,10 +15,18 @@ SYSTEM_INSTRUCTION = (
 )
 
 
+def _sanitize_untrusted_text(text: str) -> str:
+    """Neutralize XML-style delimiter breakout attempts inside untrusted OCR text."""
+    return (
+        text.replace("<UNTRUSTED_INVOICE_DATA>", "[TAG_STRIPPED]")
+        .replace("</UNTRUSTED_INVOICE_DATA>", "[TAG_STRIPPED]")
+    )
+
+
 def build_ocr_user_prompt(ocr_text_by_page: dict[int, str]) -> str:
     """Wrap untrusted OCR text in strict delimiters."""
     sections = [
-        f"--- PAGE {page_num} ---\n{text}"
+        f"--- PAGE {page_num} ---\n{_sanitize_untrusted_text(text)}"
         for page_num, text in sorted(ocr_text_by_page.items())
     ]
     joined = "\n\n".join(sections) if sections else "(no OCR text available)"
@@ -38,7 +46,8 @@ def build_vision_user_prompt(ocr_text_by_page: dict[int, str] | None = None) -> 
             "and extract the structured GST invoice fields.\n"
             "<UNTRUSTED_INVOICE_DATA>\n"
             + "\n\n".join(
-                f"--- PAGE {p} ---\n{txt}" for p, txt in sorted(ocr_text_by_page.items())
+                f"--- PAGE {p} ---\n{_sanitize_untrusted_text(txt)}"
+                for p, txt in sorted(ocr_text_by_page.items())
             )
             + "\n</UNTRUSTED_INVOICE_DATA>"
         )

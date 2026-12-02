@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.malware import MalwareScanner, get_malware_scanner
 from app.core.rate_limit import rate_limit
 from app.core.storage import StorageProvider, get_storage_provider
 from app.models.document import Document
@@ -16,6 +17,7 @@ from app.models.extraction import ExtractedField, ExtractionRun, LineItem
 from app.models.ocr import DocumentPage, OcrResult
 from app.models.validation import ValidationResult
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
+from app.modules.documents.retention import purge_expired_documents
 from app.modules.documents.schemas import (
     ConfirmUploadRequest,
     DocumentDetailOut,
@@ -74,8 +76,9 @@ def confirm_document_upload(
     actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
     db: Session = Depends(get_db),
     storage: StorageProvider = Depends(get_storage_provider),
+    malware_scanner: MalwareScanner = Depends(get_malware_scanner),
 ) -> DocumentOut:
-    """Confirm upload, validate magic bytes, and persist document record."""
+    """Confirm upload, validate magic bytes, scan for malware, and persist document record."""
     doc = confirm_upload(
         db,
         storage,
@@ -83,6 +86,7 @@ def confirm_document_upload(
         actor=actor,
         payload=payload,
         request=request,
+        malware_scanner=malware_scanner,
     )
     return DocumentOut.model_validate(doc)
 
@@ -145,6 +149,28 @@ def get_document_stats(
         by_status=by_status,
         approved_total_amount=Decimal(str(approved_sum or 0)),
     )
+
+
+class RetentionPurgeOut(BaseModel):
+    """Summary of expired documents purged."""
+
+    purged_count: int
+
+
+@router.post("/retention/purge", response_model=RetentionPurgeOut)
+def purge_retention_expired(
+    actor: ActorContext = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+    storage: StorageProvider = Depends(get_storage_provider),
+) -> RetentionPurgeOut:
+    """Purge expired documents and their storage objects (owner/admin only)."""
+    purged_count = purge_expired_documents(
+        db,
+        storage,
+        organization_id=actor.organization_id,
+        actor_user_id=actor.user_id,
+    )
+    return RetentionPurgeOut(purged_count=purged_count)
 
 
 @router.get("/{document_id}", response_model=DocumentDetailOut)
