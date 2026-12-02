@@ -1,0 +1,15 @@
+title = "DocuFlow Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow explicit local development placeholder credentials"
+regexes = [
+  '''minioadmin(_change_me)?''',
+  '''docflow_dev_password_change_me''',
+]
+paths = [
+  '''\.env\.example$''',
+  '''infra/docker/docker-compose\.yml$''',
+]
