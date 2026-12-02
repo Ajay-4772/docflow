@@ -170,6 +170,7 @@ export default function DocumentsListPage() {
           </div>
         </div>
 
+        <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-[var(--border)] text-left text-xs">
           <thead className="bg-[#fafbfa] text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <tr>
@@ -235,6 +236,7 @@ export default function DocumentsListPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {data && data.total > limit && (

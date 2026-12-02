@@ -262,6 +262,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
+        <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-[var(--border)] text-left text-xs">
           <thead className="bg-[#fafbfa] text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <tr>
@@ -321,6 +322,7 @@ export default function DashboardPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </motion.main>
   );

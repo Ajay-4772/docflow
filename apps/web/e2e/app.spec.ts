@@ -157,4 +157,58 @@ test.describe("DocuFlow Web E2E", () => {
 
     await expect(page).toHaveURL(/\/dashboard$/);
   });
+
+  test("mobile viewport has drawer, bottom navbar, back/forward controls, and no overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.route("**/api/v1/auth/me", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          user_id: "11111111-1111-1111-1111-111111111111",
+          email: "owner@acme.in",
+          full_name: "Ajay M",
+          organization_id: "22222222-2222-2222-2222-222222222222",
+          organization_name: "Artha & Co.",
+          role: "owner",
+          csrf_token: "test-csrf",
+        }),
+      });
+    });
+    await page.route("**/api/v1/documents/stats/summary", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ total_documents: 1, by_status: { APPROVED: 1 }, approved_total_amount: "1000" }),
+      });
+    });
+    await page.route("**/api/v1/documents?*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [], total: 0, limit: 20, offset: 0 }),
+      });
+    });
+
+    await page.goto("/dashboard");
+    await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go back" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go forward" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Open workspace menu" }).click();
+    await expect(page.getByRole("button", { name: "Close navigation" })).toBeVisible();
+    await page.getByRole("button", { name: "Close navigation" }).click();
+
+    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Exports" }).click();
+    await expect(page).toHaveURL(/\/exports$/);
+    await page.getByRole("button", { name: "Go back" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });
