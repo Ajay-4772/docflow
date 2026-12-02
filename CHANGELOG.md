@@ -2,6 +2,12 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [1.0.0-phase11] - 2026-12-02
+### Added
+- Concurrent ASGI load-test harness (`benchmarks/scripts/load_test.py`) with 0-error benchmarks across health, document list, stats, and usage endpoints.
+- Updated `EVALUATION.md` with observed load-test latency/throughput metrics and System Design & Production Readiness Matrix.
+- Added `LAUNCH_CHECKLIST.md` and marked Phases 0–11 complete in `PROJECT_STATUS.md`.
+
 ## [0.11.0-phase10] - 2026-12-02
 ### Added
 - Malware & active-PDF-payload scanner (`app/core/malware.py`) wired into `confirm_upload` (blocks EICAR and `/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile` payloads, deletes unsafe objects, records `document.malware_blocked`).

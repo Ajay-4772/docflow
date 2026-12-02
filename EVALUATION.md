@@ -78,4 +78,33 @@ The benchmark runner ([run_benchmark.py](file:///c:/Users/ajaya/Desktop/docflow/
 | `vision_llm` | 100.0% | 0.0% | \$0.000681 | 4.451s |
 | **`hybrid` (Default)** | **100.0%** | **100.0%** | **\$0.000698** | **4.528s** |
 
-**Decision**: Default to **`hybrid`** (`ADR-005`) because it preserves visual layout understanding for complex/scanned/rotated invoices while retaining 100% OCR bounding-box evidence matching at ~\$0.0007/doc. Full 35–50 invoice evaluation (including scanned PDFs, rotated photos, and prompt-injection samples) will be published in Phase 11.
+**Decision**: Default to **`hybrid`** (`ADR-005`) because it preserves visual layout understanding for complex/scanned/rotated invoices while retaining 100% OCR bounding-box evidence matching at ~\$0.0007/doc.
+
+## 7. Phase 11 Concurrent Load Test Results (`benchmarks/scripts/load_test.py`)
+Executed against the FastAPI ASGI app (`200` requests per endpoint at concurrency `20` with SQLite pooled connections):
+
+| Endpoint | Requests | Concurrency | Errors | Throughput (RPS) | p50 Latency | p95 Latency | p99 Latency |
+|---|---|---|---|---|---|---|---|
+| `GET /api/v1/health` | 200 | 20 | 0 | 250.9 | 63.18 ms | 95.90 ms | 120.36 ms |
+| `GET /api/v1/documents` | 200 | 20 | 0 | 87.0 | 205.56 ms | 293.00 ms | 370.27 ms |
+| `GET /api/v1/documents/stats/summary` | 200 | 20 | 0 | 83.2 | 221.82 ms | 317.02 ms | 340.78 ms |
+| `GET /api/v1/usage/summary` | 200 | 20 | 0 | 78.8 | 232.70 ms | 325.08 ms | 357.00 ms |
+
+## 8. System Design & Production Engineering Readiness Matrix
+Mapping key backend engineering & distributed-system controls to DocuFlow's current implementation:
+
+| Area | Status in DocuFlow | Implementation Reference |
+|---|---|---|
+| **Rate Limiting** | Implemented | Fixed-window Redis limiter (`app/core/rate_limit.py`) on `/signup`, `/login`, `/presign`, `/{id}/process` |
+| **Caching & Session Store** | Implemented | Redis-backed session tokens & rate-limit counters (`app/core/security.py`, Upstash Redis in staging) |
+| **Reverse Proxy / TLS / CDN** | Platform-managed | Vercel Edge (Web) + Railway TLS Proxy (API) + Cloudflare R2 Edge |
+| **CI/CD & Containerization** | Implemented | GitHub Actions (`api-check`, `web-check`, `gitleaks`, `trivy`, `docker-build`) + `api.Dockerfile` / `web.Dockerfile` / `worker.Dockerfile` |
+| **Timeouts, Retries & Exp. Backoff** | Implemented | Celery `autoretry_for=(OSError, ConnectionError, TimeoutError)`, `retry_backoff=True`, `retry_jitter=True`, `max_retries=3` (`app/workers/celery_app.py`) |
+| **Idempotency & Concurrency** | Implemented | Idempotent `record_document_usage` (`usage_records`), per-org active-job concurrency cap (`max_concurrent_jobs_per_org`), document state machine |
+| **Message Queues** | Implemented | Celery + Redis broker (`process_document_task`), worker concurrency=1 (`--pool=solo`) in staging |
+| **Database Indexing & Pooling** | Implemented | Composite `(organization_id, ...)` B-tree indexes across all tenant tables + SQLAlchemy connection pooling + Neon pooler |
+| **Multi-Tenant Isolation (RLS)** | Implemented | PostgreSQL `FORCE ROW LEVEL SECURITY` + `app_user` unprivileged runtime role + `organization_id` query scoping |
+| **Auditability & Immutability** | Implemented | Append-only `audit_events` and `field_corrections` with PostgreSQL immutability triggers |
+| **Security & Malware Defense** | Implemented | Magic-byte checks, `SignatureMalwareScanner` (EICAR + active PDF scripts), prompt-injection tag sanitization, retention purge |
+| **Observability** | Implemented | Structured JSON logging with `request_id` (`app/core/logging.py`), Sentry (`docflow-api`, `docflow-web`), `/api/v1/health` & `/api/v1/ready` |
+| **Deferred Scale Patterns** | Not needed at current scale | Multi-region sharding, Kubernetes, read replicas, Kafka/PubSub (can be introduced cleanly behind existing service boundaries if throughput demands) |

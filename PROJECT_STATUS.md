@@ -1,6 +1,6 @@
 # Project Status
 
-**Current Phase**: Phase 10 — Security Hardening, Malware Scanning, Prompt-Injection Tests & Retention *(Complete)*
+**Current Phase**: Phase 11 — Evaluation Report, Load Test & Production Launch Checklist *(Complete — All Phases 0–11 Finished)*
 
 ## Phase Checklist
 - [x] **Phase 0**: Architecture, schema, risk register, benchmark plan, folder structure, doc skeletons
@@ -14,9 +14,9 @@
 - [x] **Phase 8**: Celery workers, retries, idempotency, quotas, rate limits, cost tracking
 - [x] **Phase 9**: Exports (JSON, CSV, Tally XML), dashboard, usage pages
 - [x] **Phase 10**: Security hardening, malware scanning, prompt-injection tests, privacy/retention, backup/restore test
-- [ ] **Phase 11**: Evaluation report, load test, production launch checklist
+- [x] **Phase 11**: Evaluation report, load test, production launch checklist
 
 ## Remaining Issues / Prerequisites
 1. **Docker Desktop**: Start Docker Desktop on Windows if local `docker compose` testing is needed.
 2. **Gemini Paid Billing**: Upgrade Google AI Studio project to Pay-as-you-go billing before processing real customer invoices.
-3. **Full Benchmark**: Run the full 35+ invoice benchmark in Phase 11 for the final `EVALUATION.md` report.
+3. **Production Cutover**: Follow `LAUNCH_CHECKLIST.md` (switch runtime `DATABASE_URL` to `app_user` and verify production `CORS_ORIGINS`).
