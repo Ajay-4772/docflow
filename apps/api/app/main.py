@@ -9,6 +9,7 @@ from app.core.health import check_database_ready, check_redis_ready, check_stora
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.observability import init_sentry
+from app.modules.admin.router import router as admin_router
 from app.modules.api_keys.router import router as api_keys_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
@@ -67,6 +68,7 @@ def create_app() -> FastAPI:
             },
         )
 
+    app.include_router(admin_router)
     app.include_router(auth_router)
     app.include_router(orgs_router)
     app.include_router(api_keys_router)

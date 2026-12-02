@@ -49,6 +49,10 @@ class Settings(BaseSettings):
 
     sentry_dsn: str = ""
 
+    super_admin_email: str = "admin@docflow.local"
+    super_admin_password: str = ""
+    super_admin_secret: str = "dev-super-admin-secret-change-in-production"
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS origins."""

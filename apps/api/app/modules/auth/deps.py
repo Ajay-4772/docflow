@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from fastapi import Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -38,6 +38,13 @@ class ActorContext:
 
 def _resolve_api_key(db: Session, raw_key: str) -> ActorContext:
     key_hash = sha256_hex(raw_key)
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        org_id = db.scalar(
+            text("SELECT lookup_api_key_org(:key_hash)"),
+            {"key_hash": key_hash},
+        )
+        if org_id is not None:
+            set_rls_org_context(db, org_id)
     api_key = db.scalar(select(ApiKey).where(ApiKey.key_hash == key_hash))
     if api_key is None or api_key.revoked_at is not None:
         raise HTTPException(

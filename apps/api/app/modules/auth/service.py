@@ -9,7 +9,7 @@ from fastapi import HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.rls import set_rls_org_context
+from app.core.rls import set_rls_org_context, set_rls_user_context
 from app.core.security import hash_password, verify_password
 from app.models.identity import Membership, Organization, User
 from app.modules.audit.service import record_audit_event
@@ -99,6 +99,7 @@ def authenticate_user(
             detail="Invalid email or password",
         )
 
+    set_rls_user_context(db, user.id)
     stmt = select(Membership).where(Membership.user_id == user.id)
     if payload.organization_id is not None:
         stmt = stmt.where(Membership.organization_id == payload.organization_id)

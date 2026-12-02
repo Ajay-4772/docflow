@@ -180,7 +180,17 @@ def accept_invitation(
     request: Request | None = None,
 ) -> tuple[User, Organization, Membership]:
     """Accept an invitation and create/attach user membership."""
-    inv = db.scalar(select(Invitation).where(Invitation.token_hash == sha256_hex(token)))
+    token_hash = sha256_hex(token)
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        org_id = db.scalar(
+            text("SELECT lookup_invitation_org(:token_hash)"),
+            {"token_hash": token_hash},
+        )
+        if org_id is not None:
+            set_rls_org_context(db, org_id)
+    inv = db.scalar(select(Invitation).where(Invitation.token_hash == token_hash))
     if inv is None or inv.accepted_at is not None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
