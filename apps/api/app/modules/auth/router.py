@@ -23,13 +23,14 @@ router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 def _set_auth_cookies(response: Response, session_token: str, csrf_token: str) -> None:
     is_secure = get_settings().app_env != "local"
+    same_site = "none" if is_secure else "lax"
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_token,
         max_age=SESSION_TTL_SECONDS,
         httponly=True,
         secure=is_secure,
-        samesite="lax",
+        samesite=same_site,
         path="/",
     )
     response.set_cookie(
@@ -38,7 +39,7 @@ def _set_auth_cookies(response: Response, session_token: str, csrf_token: str) -
         max_age=SESSION_TTL_SECONDS,
         httponly=False,
         secure=is_secure,
-        samesite="lax",
+        samesite=same_site,
         path="/",
     )
 

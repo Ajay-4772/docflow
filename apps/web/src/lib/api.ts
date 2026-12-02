@@ -1,10 +1,12 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-function getCookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
+function getCsrfToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const stored = window.sessionStorage.getItem("docflow_csrf");
+  if (stored) return stored;
   const match = document.cookie
     .split("; ")
-    .find((row) => row.startsWith(`${name}=`));
+    .find((row) => row.startsWith("docflow_csrf="));
   return match ? decodeURIComponent(match.split("=")[1] ?? "") : null;
 }
 
@@ -18,7 +20,7 @@ export async function apiFetch<T>(
   }
   const method = (options.method ?? "GET").toUpperCase();
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-    const csrf = getCookie("docflow_csrf");
+    const csrf = getCsrfToken();
     if (csrf) {
       headers.set("X-CSRF-Token", csrf);
     }
@@ -45,5 +47,18 @@ export async function apiFetch<T>(
   if (res.status === 204) {
     return undefined as T;
   }
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  if (
+    typeof window !== "undefined" &&
+    data &&
+    typeof data === "object" &&
+    "csrf_token" in data &&
+    typeof (data as { csrf_token?: unknown }).csrf_token === "string"
+  ) {
+    window.sessionStorage.setItem(
+      "docflow_csrf",
+      (data as { csrf_token: string }).csrf_token,
+    );
+  }
+  return data;
 }
