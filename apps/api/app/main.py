@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.core.health import check_database_ready, check_redis_ready, check_storage_ready
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
+from app.core.observability import init_sentry
 from app.modules.api_keys.router import router as api_keys_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
@@ -19,6 +20,7 @@ def create_app() -> FastAPI:
     """Construct and configure the FastAPI application."""
     settings = get_settings()
     configure_logging(settings.log_level)
+    init_sentry()
 
     app = FastAPI(
         title="DocuFlow API",

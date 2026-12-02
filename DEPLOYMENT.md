@@ -19,5 +19,5 @@
    - Verify `https://<your-railway-api>/api/v1/ready` returns `200 OK` (`postgres`, `redis`, `storage` all `ok: true`).
 3. **Deploy Frontend (Vercel)**:
    - Import `Ajay-4772/docflow` in Vercel with Root Directory set to `apps/web`.
-   - Set `NEXT_PUBLIC_API_URL=https://<your-railway-api>`.
+   - Set `NEXT_PUBLIC_API_URL=https://<your-railway-api>`, `NEXT_PUBLIC_SENTRY_DSN=<your-docflow-web-dsn>`, and `SENTRY_AUTH_TOKEN=<your-sentry-auth-token>` (for source map uploads).
    - Verify thin slice end-to-end: `/signup` -> `/documents/upload` -> direct PUT to R2 -> `/documents` -> `/documents/[id]`.

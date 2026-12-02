@@ -7,12 +7,14 @@ from celery import Celery
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.logging import configure_logging
+from app.core.observability import init_sentry
 from app.core.storage import get_storage_provider
 from app.modules.ocr.pipeline import run_ocr_pipeline
 from app.modules.ocr.provider import get_ocr_provider
 
 settings = get_settings()
 configure_logging(settings.log_level)
+init_sentry()
 
 celery_app = Celery(
     "docflow_worker",
