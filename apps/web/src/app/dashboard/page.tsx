@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { Download, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch, downloadApiFile } from "@/lib/api";
@@ -93,67 +95,78 @@ export default function DashboardPage() {
   const needsReviewCount = stats?.by_status["NEEDS_REVIEW"] ?? 0;
 
   return (
-    <main className="animate-enter mx-auto max-w-6xl px-6 py-10">
+    <motion.main
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-6xl px-6 py-10"
+    >
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Dashboard</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)]">Dashboard</h1>
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={downloading}
             onClick={() => void handleBatchCsv(true)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)] disabled:opacity-50"
           >
-            Approved CSV
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Approved CSV</span>
           </button>
           <button
             type="button"
             disabled={downloading}
             onClick={() => void handleBatchCsv(false)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)] disabled:opacity-50"
           >
-            All CSV
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>All CSV</span>
           </button>
           <Link
             href="/documents/upload"
-            className="rounded-lg bg-zinc-950 px-3.5 py-1.5 text-xs font-medium text-white transition-all hover:bg-zinc-800 active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
           >
-            Upload
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Upload</span>
           </Link>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+        <div
+          role="alert"
+          className="mb-6 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+        >
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-minimal p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Invoices</p>
-          <p className="mt-2 text-2xl font-semibold text-zinc-950">
+        <div className="surface-card p-5">
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Invoices</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[var(--ink)]">
             {stats ? stats.total_documents : "—"}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">{approvedCount} approved</p>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">{approvedCount} approved</p>
         </div>
-        <div className="card-minimal p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Approved</p>
-          <p className="mt-2 text-2xl font-semibold text-zinc-950">
+        <div className="surface-card p-5">
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Approved value</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[var(--ink)]">
             {stats ? `INR ${Number(stats.approved_total_amount).toLocaleString("en-IN")}` : "—"}
           </p>
         </div>
-        <div className="card-minimal p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Review</p>
-          <p className="mt-2 text-2xl font-semibold text-amber-600">
+        <div className="surface-card p-5">
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Needs review</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-amber-600">
             {stats ? needsReviewCount : "—"}
           </p>
         </div>
-        <div className="card-minimal p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Pages</p>
-          <p className="mt-2 text-2xl font-semibold text-zinc-950">
+        <div className="surface-card p-5">
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Monthly pages</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[var(--ink)]">
             {usage ? `${usage.pages_used} / ${usage.monthly_page_quota}` : "—"}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 font-mono text-xs text-[var(--ink-muted)]">
             {usage ? `$${Number(usage.llm_cost_usd).toFixed(4)}` : ""}
           </p>
         </div>
@@ -161,24 +174,24 @@ export default function DashboardPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {STATUS_ORDER.map((st) => (
-          <div key={st} className="card-minimal p-3.5">
-            <p className="text-[10px] font-medium tracking-wider text-zinc-400">{st}</p>
-            <p className="mt-1 text-lg font-semibold text-zinc-900">
+          <div key={st} className="surface-card p-3.5">
+            <p className="text-xs font-medium text-[var(--ink-muted)]">{st}</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
               {stats?.by_status[st] ?? 0}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="card-minimal mt-6 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Recent</h2>
-          <Link href="/documents" className="text-xs font-medium text-zinc-900 hover:underline">
+      <div className="surface-card mt-6 overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
+          <h2 className="text-xs font-semibold text-[var(--ink)]">Recent invoices</h2>
+          <Link href="/documents" className="text-xs font-medium text-[var(--accent)] hover:underline">
             View all
           </Link>
         </div>
-        <table className="min-w-full divide-y divide-zinc-100 text-left text-sm">
-          <thead className="bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+        <table className="min-w-full divide-y divide-[var(--border)] text-left text-sm">
+          <thead className="bg-[var(--surface-muted)]/55 text-xs font-medium text-[var(--ink-muted)]">
             <tr>
               <th className="px-5 py-2.5">File</th>
               <th className="px-5 py-2.5">Vendor</th>
@@ -188,33 +201,37 @@ export default function DashboardPage() {
               <th className="px-5 py-2.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-[var(--border)]">
             {recentDocs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-xs text-zinc-400">
+                <td colSpan={6} className="px-5 py-8 text-center text-xs text-[var(--ink-muted)]">
                   No documents
                 </td>
               </tr>
             ) : (
               recentDocs.map((doc) => (
-                <tr key={doc.id} className="transition-colors hover:bg-zinc-50/70">
-                  <td className="px-5 py-3 text-xs font-medium text-zinc-900">
+                <tr key={doc.id} className="transition-colors hover:bg-[var(--surface-muted)]/35">
+                  <td className="px-5 py-3 text-xs font-medium text-[var(--ink)]">
                     {doc.original_filename}
                   </td>
-                  <td className="px-5 py-3 text-xs text-zinc-600">{doc.vendor_name ?? "—"}</td>
-                  <td className="px-5 py-3 text-xs text-zinc-600">{doc.invoice_number ?? "—"}</td>
-                  <td className="px-5 py-3 text-xs text-zinc-600">
+                  <td className="px-5 py-3 text-xs text-[var(--ink-muted)]">
+                    {doc.vendor_name ?? "—"}
+                  </td>
+                  <td className="px-5 py-3 font-mono text-xs text-[var(--ink-muted)]">
+                    {doc.invoice_number ?? "—"}
+                  </td>
+                  <td className="px-5 py-3 font-mono text-xs text-[var(--ink-muted)]">
                     {doc.total_amount ? `${doc.currency} ${doc.total_amount}` : "—"}
                   </td>
                   <td className="px-5 py-3">
-                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-800">
+                    <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]">
                       {doc.status}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right text-xs">
                     <Link
                       href={`/documents/${doc.id}`}
-                      className="font-medium text-zinc-900 hover:underline"
+                      className="font-medium text-[var(--accent)] hover:underline"
                     >
                       Open
                     </Link>
@@ -225,6 +242,6 @@ export default function DashboardPage() {
           </tbody>
         </table>
       </div>
-    </main>
+    </motion.main>
   );
 }

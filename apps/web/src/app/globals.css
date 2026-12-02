@@ -2,35 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface-muted: #f2f0eb;
+  --border: #e4e2dc;
+  --ink: #111827;
+  --ink-muted: #52525b;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
 }
 
+html,
 body {
-  background-color: #fafafa;
-  color: #09090b;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 ::selection {
-  background-color: #e0e7ff;
-  color: #1e1b4b;
+  background-color: #ccfbf1;
+  color: #134e4a;
 }
 
-.animate-enter {
-  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.animate-enter-delay {
-  animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.card-minimal {
-  @apply rounded-xl border border-zinc-200/80 bg-white transition-all duration-200 hover:border-zinc-300 hover:shadow-sm;
+.surface-card:hover {
+  border-color: #d4d1c9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

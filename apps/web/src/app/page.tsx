@@ -1,41 +1,39 @@
+import { ArrowRight, Upload } from "lucide-react";
 import Link from "next/link";
+import { InvoiceSpecimen } from "@/components/invoice-specimen";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-57px)] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
-      <div className="animate-enter space-y-6">
-        <h1 className="text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
-          DocuFlow
-        </h1>
-        <p className="text-sm font-medium tracking-wide text-zinc-500">
-          GST Invoice Extraction &middot; Validation &middot; Tally Export
-        </p>
+    <main className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-6">
+          <h1 className="text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+            Invoice data you can audit and post to Tally.
+          </h1>
+          <p className="max-w-lg text-base leading-relaxed text-[var(--ink-muted)]">
+            DocuFlow extracts GST invoice fields, verifies tax math deterministically, and
+            exports review-approved vouchers.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <span>Open Dashboard</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/documents/upload"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)]"
+            >
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              <span>Upload Invoice</span>
+            </Link>
+          </div>
+        </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href="/dashboard"
-            className="rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:scale-[0.98]"
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/documents/upload"
-            className="rounded-lg border border-zinc-200 bg-white px-5 py-2.5 text-xs font-medium text-zinc-900 transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
-          >
-            Upload Invoice
-          </Link>
-        </div>
-      </div>
-
-      <div className="animate-enter-delay mt-16 grid w-full max-w-2xl grid-cols-3 gap-4">
-        <div className="card-minimal p-5">
-          <p className="text-xs font-semibold text-zinc-900">Extract</p>
-        </div>
-        <div className="card-minimal p-5">
-          <p className="text-xs font-semibold text-zinc-900">Validate</p>
-        </div>
-        <div className="card-minimal p-5">
-          <p className="text-xs font-semibold text-zinc-900">Export</p>
+        <div className="lg:col-span-6">
+          <InvoiceSpecimen />
         </div>
       </div>
     </main>
