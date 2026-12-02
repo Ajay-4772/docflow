@@ -3,15 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f8f7f4;
+  --bg: #ffffff;
+  --bg-soft: #f4f7f4;
+  --bg-dark: #0d261b;
   --surface: #ffffff;
-  --surface-muted: #f2f0eb;
-  --border: #e4e2dc;
+  --surface-muted: #f3f6f3;
+  --border: #e5e9e5;
   --ink: #111827;
-  --ink-muted: #52525b;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-soft: #f0fdfa;
+  --ink-muted: #5b645f;
+  --accent: #165b3d;
+  --accent-hover: #114730;
+  --accent-soft: #ebf3ee;
 }
 
 html,
@@ -20,6 +22,7 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  scroll-behavior: smooth;
 }
 
 code,
@@ -29,8 +32,8 @@ pre,
 }
 
 ::selection {
-  background-color: #ccfbf1;
-  color: #134e4a;
+  background-color: #d1fae5;
+  color: #064e3b;
 }
 
 :focus-visible {
@@ -46,7 +49,7 @@ pre,
 }
 
 .surface-card:hover {
-  border-color: #d4d1c9;
+  border-color: #d0d8d1;
 }
 
 @media (prefers-reduced-motion: reduce) {

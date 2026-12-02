@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { TopNav } from "@/components/top-nav";
+import { AppShell } from "@/components/top-nav";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "DocuFlow — GST Invoice Intelligence",
-  description: "Extract, GST-validate, and export invoices to Tally.",
+  description: "Turn every invoice into validated, GST-ready data.",
 };
 
 export default function RootLayout({
@@ -28,8 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen antialiased">
-        <TopNav />
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

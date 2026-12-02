@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("DocuFlow Web E2E", () => {
-  test("landing page hides workspace nav, renders interactive demo, and has no overflow", async ({
+  test("landing page renders Figma layout, video preview, and has no overflow", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -9,19 +9,15 @@ test.describe("DocuFlow Web E2E", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", {
-        name: /Audit-ready GST invoice extraction for accounting teams/i,
-      }),
+      page.getByRole("heading", { name: /Invoices in\.\s*Answers out\./i }),
     ).toBeVisible();
 
-    await expect(page.getByRole("main").getByRole("link", { name: "Get started" })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: "Log in" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Start processing free" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Overview" })).toHaveCount(0);
 
+    await page.getByRole("button", { name: /Watch product preview/i }).click();
     await expect(page.locator('video[src="/demo.mp4"]')).toBeVisible();
-    await page.getByRole("button", { name: "Interactive" }).click();
-    await page.getByRole("button", { name: "3. Export to Tally" }).first().click();
-    await expect(page.locator("pre")).toContainText("<VOUCHER");
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -30,7 +26,7 @@ test.describe("DocuFlow Web E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("login redirects to dashboard and top-right user menu opens profile and logs out", async ({
+  test("login opens workspace sidebar, exports page, user profile, and logs out", async ({
     page,
   }) => {
     let fullName = "Ajay M";
@@ -39,7 +35,7 @@ test.describe("DocuFlow Web E2E", () => {
       email: "owner@acme.in",
       full_name: fullName,
       organization_id: "22222222-2222-2222-2222-222222222222",
-      organization_name: "Acme Practice",
+      organization_name: "Artha & Co.",
       role: "owner",
       csrf_token: "test-csrf",
     });
@@ -70,30 +66,13 @@ test.describe("DocuFlow Web E2E", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
-          total_documents: 1,
-          by_status: { APPROVED: 1 },
-          approved_total_amount: "11800.00",
+          total_documents: 2,
+          by_status: { APPROVED: 1, NEEDS_REVIEW: 1 },
+          approved_total_amount: "8496.00",
         }),
       });
     });
-    await page.route("**/api/v1/usage/summary", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          billing_month: "2026-12",
-          pages_used: 3,
-          monthly_page_quota: 500,
-          llm_cost_usd: "0.0021",
-          llm_monthly_spend_cap_usd: "25.00",
-          active_jobs: 0,
-          max_concurrent_jobs: 5,
-          llm_kill_switch: false,
-          global_llm_kill_switch: false,
-        }),
-      });
-    });
-    await page.route("**/api/v1/documents?limit=8&offset=0", async (route) => {
+    await page.route("**/api/v1/documents?*", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -101,16 +80,18 @@ test.describe("DocuFlow Web E2E", () => {
           items: [
             {
               id: "11111111-1111-1111-1111-111111111111",
-              original_filename: "acme-gst.pdf",
-              status: "APPROVED",
-              vendor_name: "Acme Traders",
-              invoice_number: "INV-001",
-              total_amount: "11800.00",
+              original_filename: "KPP_Invoice.pdf",
+              status: "NEEDS_REVIEW",
+              vendor_name: "Kaveri Paper Products",
+              invoice_number: "KPP/24-25/1842",
+              total_amount: "48320.00",
               currency: "INR",
               created_at: "2026-12-02T10:00:00Z",
             },
           ],
           total: 1,
+          limit: 20,
+          offset: 0,
         }),
       });
     });
@@ -121,10 +102,15 @@ test.describe("DocuFlow Web E2E", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByText("acme-gst.pdf")).toBeVisible();
+    await expect(page.getByText("Kaveri Paper Products").first()).toBeVisible();
+
+    await page.getByRole("link", { name: "Exports" }).click();
+    await expect(page).toHaveURL(/\/exports$/);
+    await page.getByRole("button", { name: /Tally XML/i }).click();
+    await expect(page.getByRole("button", { name: /Continue with Tally XML/i })).toBeVisible();
 
     await page.getByRole("button", { name: "User profile menu" }).click();
-    await expect(page.getByText("owner@acme.in")).toBeVisible();
+    await expect(page.getByText("owner@acme.in").first()).toBeVisible();
     await page.getByRole("link", { name: "Profile" }).click();
 
     await expect(page).toHaveURL(/\/profile$/);
@@ -154,28 +140,11 @@ test.describe("DocuFlow Web E2E", () => {
         body: JSON.stringify({ total_documents: 0, by_status: {}, approved_total_amount: "0" }),
       });
     });
-    await page.route("**/api/v1/usage/summary", async (route) => {
+    await page.route("**/api/v1/documents?*", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({
-          billing_month: "2026-12",
-          pages_used: 0,
-          monthly_page_quota: 500,
-          llm_cost_usd: "0",
-          llm_monthly_spend_cap_usd: "25.00",
-          active_jobs: 0,
-          max_concurrent_jobs: 5,
-          llm_kill_switch: false,
-          global_llm_kill_switch: false,
-        }),
-      });
-    });
-    await page.route("**/api/v1/documents?limit=8&offset=0", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [], total: 0 }),
+        body: JSON.stringify({ items: [], total: 0, limit: 20, offset: 0 }),
       });
     });
 
