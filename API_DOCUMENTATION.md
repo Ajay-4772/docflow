@@ -48,6 +48,11 @@
 - `POST /api/v1/documents/{document_id}/validate` — Run deterministic GST & financial validation rules and route to `NEEDS_REVIEW` or `APPROVED`
 - `GET /api/v1/documents/{document_id}/validation` — Return stored `validation_results` (rule ID, field, severity, pass/fail, message)
 
+### Human-in-the-Loop Review (Phase 7)
+- `POST /api/v1/documents/{document_id}/review/correct` — Save field corrections (append-only `field_corrections` history) and re-run deterministic validation (`owner`/`admin`/`reviewer`)
+- `POST /api/v1/documents/{document_id}/review/decision` — Approve or reject `NEEDS_REVIEW` document, enforcing separation of duties (`owner`/`admin`/`reviewer`)
+- `GET /api/v1/documents/{document_id}/review/history` — Return `reviews` and immutable `field_corrections` history
+
 ## Planned Endpoint Groups
 - `/api/v1/reviews/*` *(Phase 7)*
 - `/api/v1/exports/*` *(Phase 9)*

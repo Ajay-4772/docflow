@@ -11,6 +11,7 @@ from app.models.identity import (
     User,
 )
 from app.models.ocr import DocumentPage, OcrResult
+from app.models.review import FieldCorrection, Review
 from app.models.validation import ValidationResult
 
 __all__ = [
@@ -20,11 +21,13 @@ __all__ = [
     "DocumentPage",
     "ExtractedField",
     "ExtractionRun",
+    "FieldCorrection",
     "Invitation",
     "LineItem",
     "Membership",
     "OcrResult",
     "Organization",
+    "Review",
     "User",
     "ValidationResult",
 ]

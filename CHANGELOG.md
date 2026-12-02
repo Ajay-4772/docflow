@@ -2,6 +2,12 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.8.0-phase7] - 2026-12-02
+### Added
+- `Review` and append-only `FieldCorrection` models and Alembic migration `0006_phase7_reviews_corrections` with `FORCE ROW LEVEL SECURITY` and immutability trigger (`trg_field_corrections_immutable`), applied to Neon staging.
+- Review module (`POST /review/correct`, `POST /review/decision`, `GET /review/history`) enforcing separation of duties and re-running deterministic validation on edits.
+- Next.js split-screen Review UI (`/documents/[id]/review`) with bounding-box evidence overlays, validation alerts, four separate trust badges, inline editing, approve/reject, and correction history.
+
 ## [0.7.0-phase6] - 2026-12-02
 ### Added
 - `ValidationResult` model and Alembic migration `0005_phase6_validation` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).
