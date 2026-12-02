@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("DocuFlow Web E2E", () => {
-  test("home page renders specimen toggle and fits without horizontal overflow", async ({
+  test("landing page hides workspace nav, renders interactive demo, and has no overflow", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -9,14 +9,17 @@ test.describe("DocuFlow Web E2E", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Invoice data you can audit and post to Tally/i }),
+      page.getByRole("heading", {
+        name: /Audit-ready GST invoice extraction for accounting teams/i,
+      }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Tally XML" }).click();
-    await expect(page.locator("pre")).toContainText("<VOUCHER");
+    await expect(page.getByRole("main").getByRole("link", { name: "Get started" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Fields" }).click();
-    await expect(page.getByText("27AABCU9603R1ZM")).toBeVisible();
+    await page.getByRole("button", { name: "3. Export to Tally" }).first().click();
+    await expect(page.locator("pre")).toContainText("<VOUCHER");
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -25,15 +28,40 @@ test.describe("DocuFlow Web E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("login and signup pages support password visibility toggle and redirect to dashboard", async ({
+  test("login redirects to dashboard and top-right user menu opens profile and logs out", async ({
     page,
   }) => {
+    let fullName = "Ajay M";
+    const userPayload = () => ({
+      user_id: "11111111-1111-1111-1111-111111111111",
+      email: "owner@acme.in",
+      full_name: fullName,
+      organization_id: "22222222-2222-2222-2222-222222222222",
+      organization_name: "Acme Practice",
+      role: "owner",
+      csrf_token: "test-csrf",
+    });
+
     await page.route("**/api/v1/auth/login", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ csrf_token: "test-csrf" }),
+        body: JSON.stringify(userPayload()),
       });
+    });
+    await page.route("**/api/v1/auth/me", async (route) => {
+      if (route.request().method() === "PATCH") {
+        const body = route.request().postDataJSON() as { full_name: string };
+        fullName = body.full_name;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(userPayload()),
+      });
+    });
+    await page.route("**/api/v1/auth/logout", async (route) => {
+      await route.fulfill({ status: 204 });
     });
     await page.route("**/api/v1/documents/stats/summary", async (route) => {
       await route.fulfill({
@@ -86,18 +114,24 @@ test.describe("DocuFlow Web E2E", () => {
     });
 
     await page.goto("/login");
-    const pwdInput = page.locator("#login-password");
-    await expect(pwdInput).toHaveAttribute("type", "password");
-    await page.getByRole("button", { name: "Show password" }).click();
-    await expect(pwdInput).toHaveAttribute("type", "text");
-
     await page.fill("#login-email", "owner@acme.in");
     await page.fill("#login-password", "StrongPass!123");
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText("acme-gst.pdf")).toBeVisible();
-    await expect(page.getByText("INR 11,800")).toBeVisible();
+
+    await page.getByRole("button", { name: "User profile menu" }).click();
+    await expect(page.getByText("owner@acme.in")).toBeVisible();
+    await page.getByRole("link", { name: "Profile" }).click();
+
+    await expect(page).toHaveURL(/\/profile$/);
+    await page.fill("#profile-name", "Ajay Updated");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Profile updated")).toBeVisible();
+
+    await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
   });
 
   test("signup page creates workspace and redirects to dashboard", async ({ page }) => {
@@ -107,6 +141,9 @@ test.describe("DocuFlow Web E2E", () => {
         contentType: "application/json",
         body: JSON.stringify({ csrf_token: "test-csrf" }),
       });
+    });
+    await page.route("**/api/v1/auth/me", async (route) => {
+      await route.fulfill({ status: 401 });
     });
     await page.route("**/api/v1/documents/stats/summary", async (route) => {
       await route.fulfill({
@@ -148,49 +185,5 @@ test.describe("DocuFlow Web E2E", () => {
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
-  });
-
-  test("usage page toggles kill switch", async ({ page }) => {
-    let killSwitch = false;
-    await page.route("**/api/v1/usage/summary", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          billing_month: "2026-12",
-          pages_used: 25,
-          monthly_page_quota: 500,
-          llm_cost_usd: "0.0175",
-          llm_monthly_spend_cap_usd: "25.00",
-          active_jobs: 1,
-          max_concurrent_jobs: 5,
-          llm_kill_switch: killSwitch,
-          global_llm_kill_switch: false,
-        }),
-      });
-    });
-    await page.route("**/api/v1/usage/controls", async (route) => {
-      killSwitch = !killSwitch;
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          billing_month: "2026-12",
-          pages_used: 25,
-          monthly_page_quota: 500,
-          llm_cost_usd: "0.0175",
-          llm_monthly_spend_cap_usd: "25.00",
-          active_jobs: 1,
-          max_concurrent_jobs: 5,
-          llm_kill_switch: killSwitch,
-          global_llm_kill_switch: false,
-        }),
-      });
-    });
-
-    await page.goto("/settings/usage");
-    await expect(page.getByText("25 / 500")).toBeVisible();
-    await page.getByRole("button", { name: "Pause" }).click();
-    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
   });
 });

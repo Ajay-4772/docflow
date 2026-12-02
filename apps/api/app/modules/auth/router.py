@@ -18,7 +18,7 @@ from app.core.security import (
 from app.models.identity import Organization, User
 from app.modules.audit.service import record_audit_event
 from app.modules.auth.deps import ActorContext, get_current_actor
-from app.modules.auth.schemas import AuthUserOut, LoginRequest, SignupRequest
+from app.modules.auth.schemas import AuthUserOut, LoginRequest, ProfileUpdateRequest, SignupRequest
 from app.modules.auth.service import authenticate_user, signup_user_and_org
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -141,6 +141,47 @@ def me(
     org = db.get(Organization, actor.organization_id)
     if user is None or org is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+    return AuthUserOut(
+        user_id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        organization_id=org.id,
+        organization_name=org.name,
+        role=actor.role,
+        csrf_token=actor.csrf_token or "",
+    )
+
+
+@router.patch("/me", response_model=AuthUserOut)
+def update_me(
+    payload: ProfileUpdateRequest,
+    request: Request,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> AuthUserOut:
+    """Update authenticated user's profile (full name)."""
+    if actor.user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="API key callers do not have a user profile",
+        )
+    user = db.get(User, actor.user_id)
+    org = db.get(Organization, actor.organization_id)
+    if user is None or org is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+
+    user.full_name = payload.full_name.strip()
+    record_audit_event(
+        db,
+        event_type="auth.profile_updated",
+        organization_id=org.id,
+        actor_user_id=user.id,
+        resource_type="user",
+        resource_id=user.id,
+        request=request,
+    )
+    db.commit()
+    db.refresh(user)
     return AuthUserOut(
         user_id=user.id,
         email=user.email,

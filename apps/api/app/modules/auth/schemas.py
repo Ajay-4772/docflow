@@ -22,6 +22,12 @@ class LoginRequest(BaseModel):
     organization_id: uuid.UUID | None = None
 
 
+class ProfileUpdateRequest(BaseModel):
+    """Update authenticated user's profile details."""
+
+    full_name: str = Field(min_length=2, max_length=120)
+
+
 class AuthUserOut(BaseModel):
     """Authenticated user and active organization summary."""
 
