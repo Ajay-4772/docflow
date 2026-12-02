@@ -55,38 +55,15 @@ export default function DocumentsListPage() {
   }, [offset, statusFilter]);
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">Documents</h1>
-          <p className="text-sm text-gray-600">Uploaded invoices for your organization.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/settings/usage"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            Usage
-          </Link>
-          <Link
-            href="/settings/team"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            Team
-          </Link>
-          <Link
-            href="/documents/upload"
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            Upload Invoice
-          </Link>
-        </div>
+    <main className="animate-enter mx-auto max-w-5xl px-6 py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Documents</h1>
+        <Link
+          href="/documents/upload"
+          className="rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-zinc-800 active:scale-[0.98]"
+        >
+          Upload
+        </Link>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">

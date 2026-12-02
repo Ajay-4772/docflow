@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
@@ -27,7 +26,7 @@ export default function UsageSettingsPage() {
       const data = await apiFetch<UsageSummary>("/api/v1/usage/summary");
       setUsage(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load usage summary");
+      setError(err instanceof Error ? err.message : "Failed to load usage");
     }
   }
 
@@ -46,7 +45,7 @@ export default function UsageSettingsPage() {
       });
       setUsage(updated);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update kill switch");
+      setError(err instanceof Error ? err.message : "Failed to update");
     } finally {
       setSaving(false);
     }
@@ -61,104 +60,74 @@ export default function UsageSettingsPage() {
   const spendPct = spendCap > 0 ? Math.min(100, Math.round((spendUsed / spendCap) * 100)) : 0;
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">Usage &amp; Quotas</h1>
-          <p className="text-sm text-gray-600">
-            Monthly page allowance, LLM spend cap, and emergency kill switch.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 text-sm">
-          <Link href="/dashboard" className="font-medium text-gray-600 hover:text-gray-900">
-            Dashboard
-          </Link>
-          <Link href="/documents" className="font-medium text-gray-600 hover:text-gray-900">
-            Documents
-          </Link>
-          <Link href="/settings/team" className="font-medium text-gray-600 hover:text-gray-900">
-            Team
-          </Link>
-        </div>
+    <main className="animate-enter mx-auto max-w-4xl px-6 py-10">
+      <div className="pb-6">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Usage</h1>
       </div>
 
       {error && (
-        <div className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {usage && (
-        <div className="mt-6 space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-gray-200 bg-white p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-gray-500">
-                <span>MONTHLY PAGES ({usage.billing_month})</span>
+            <div className="card-minimal p-5">
+              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <span>Pages ({usage.billing_month})</span>
                 <span>{pagePct}%</span>
               </div>
-              <p className="mt-2 text-2xl font-semibold text-gray-900">
+              <p className="mt-2 text-2xl font-semibold text-zinc-950">
                 {usage.pages_used} / {usage.monthly_page_quota}
               </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
                 <div
-                  className="h-full bg-indigo-600"
+                  className="h-full bg-zinc-950 transition-all duration-500"
                   style={{ width: `${pagePct}%` }}
                 />
               </div>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-gray-500">
-                <span>LLM SPEND CAP (USD)</span>
+            <div className="card-minimal p-5">
+              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <span>LLM Spend</span>
                 <span>{spendPct}%</span>
               </div>
-              <p className="mt-2 text-2xl font-semibold text-gray-900">
+              <p className="mt-2 text-2xl font-semibold text-zinc-950">
                 ${spendUsed.toFixed(4)} / ${spendCap.toFixed(2)}
               </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
                 <div
-                  className={`h-full ${spendPct >= 90 ? "bg-red-600" : "bg-emerald-600"}`}
+                  className={`h-full transition-all duration-500 ${
+                    spendPct >= 90 ? "bg-red-600" : "bg-zinc-950"
+                  }`}
                   style={{ width: `${spendPct}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-gray-900">Concurrency &amp; Kill Switch</h2>
-            <p className="mt-1 text-xs text-gray-600">
-              Active background jobs: {usage.active_jobs} / {usage.max_concurrent_jobs}
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded border border-gray-200 bg-gray-50 p-4">
-              <div>
-                <p className="text-sm font-medium text-gray-900">Organization LLM Kill Switch</p>
-                <p className="text-xs text-gray-600">
-                  When enabled, new document processing jobs are blocked immediately with 503.
-                </p>
-                {usage.global_llm_kill_switch && (
-                  <p className="mt-1 text-xs font-semibold text-red-600">
-                    Global platform LLM kill switch is currently ACTIVE.
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void toggleKillSwitch()}
-                className={`rounded-md px-4 py-2 text-xs font-medium text-white disabled:opacity-50 ${
-                  usage.llm_kill_switch
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : "bg-red-600 hover:bg-red-700"
-                }`}
-              >
-                {saving
-                  ? "Updating..."
-                  : usage.llm_kill_switch
-                    ? "Resume LLM Processing"
-                    : "Pause LLM Processing"}
-              </button>
+          <div className="card-minimal flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <p className="text-sm font-medium text-zinc-950">LLM Kill Switch</p>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                Jobs: {usage.active_jobs} / {usage.max_concurrent_jobs}
+              </p>
             </div>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void toggleKillSwitch()}
+              className={`rounded-lg px-4 py-2 text-xs font-medium text-white transition-all active:scale-[0.98] disabled:opacity-50 ${
+                usage.llm_kill_switch
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-red-600 hover:bg-red-700"
+              }`}
+            >
+              {saving ? "Saving..." : usage.llm_kill_switch ? "Resume" : "Pause"}
+            </button>
           </div>
         </div>
       )}

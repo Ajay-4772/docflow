@@ -91,203 +91,130 @@ export default function DashboardPage() {
 
   const approvedCount = stats?.by_status["APPROVED"] ?? 0;
   const needsReviewCount = stats?.by_status["NEEDS_REVIEW"] ?? 0;
-  const failedCount = stats?.by_status["FAILED"] ?? 0;
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">Operations Dashboard</h1>
-          <p className="text-sm text-gray-600">
-            Invoice throughput, review queue, quota health, and batch exports.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Link href="/documents" className="font-medium text-gray-600 hover:text-gray-900">
-            Documents
-          </Link>
-          <Link href="/settings/usage" className="font-medium text-gray-600 hover:text-gray-900">
-            Usage &amp; Quotas
-          </Link>
-          <Link href="/audit" className="font-medium text-gray-600 hover:text-gray-900">
-            Audit Log
-          </Link>
-          <Link href="/settings/team" className="font-medium text-gray-600 hover:text-gray-900">
-            Team
-          </Link>
+    <main className="animate-enter mx-auto max-w-6xl px-6 py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Dashboard</h1>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={() => void handleBatchCsv(true)}
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+          >
+            Approved CSV
+          </button>
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={() => void handleBatchCsv(false)}
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+          >
+            All CSV
+          </button>
           <Link
             href="/documents/upload"
-            className="rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-zinc-950 px-3.5 py-1.5 text-xs font-medium text-white transition-all hover:bg-zinc-800 active:scale-[0.98]"
           >
-            Upload Invoice
+            Upload
           </Link>
         </div>
       </div>
 
       {error && (
-        <div className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
           {error}
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase text-gray-500">Total Documents</p>
-          <p className="mt-2 text-2xl font-semibold text-gray-900">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card-minimal p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Invoices</p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-950">
             {stats ? stats.total_documents : "—"}
           </p>
-          <p className="mt-1 text-xs text-gray-500">{approvedCount} approved</p>
+          <p className="mt-1 text-xs text-zinc-500">{approvedCount} approved</p>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase text-gray-500">Approved Value</p>
-          <p className="mt-2 text-2xl font-semibold text-gray-900">
+        <div className="card-minimal p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Approved</p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-950">
             {stats ? `INR ${Number(stats.approved_total_amount).toLocaleString("en-IN")}` : "—"}
           </p>
-          <p className="mt-1 text-xs text-gray-500">Ready for ERP / Tally</p>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase text-gray-500">Needs Review</p>
+        <div className="card-minimal p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Review</p>
           <p className="mt-2 text-2xl font-semibold text-amber-600">
             {stats ? needsReviewCount : "—"}
           </p>
-          <p className="mt-1 text-xs text-gray-500">{failedCount} failed</p>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase text-gray-500">Monthly Quota</p>
-          <p className="mt-2 text-2xl font-semibold text-gray-900">
+        <div className="card-minimal p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Pages</p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-950">
             {usage ? `${usage.pages_used} / ${usage.monthly_page_quota}` : "—"}
           </p>
-          <p className="mt-1 text-xs text-gray-500">
-            {usage ? `$${Number(usage.llm_cost_usd).toFixed(4)} / $${usage.llm_monthly_spend_cap_usd}` : ""}
+          <p className="mt-1 text-xs text-zinc-500">
+            {usage ? `$${Number(usage.llm_cost_usd).toFixed(4)}` : ""}
           </p>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-lg border border-gray-200 bg-white p-5 lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Pipeline Status Breakdown</h2>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={() => void handleBatchCsv(true)}
-                className="rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-              >
-                Export Approved CSV
-              </button>
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={() => void handleBatchCsv(false)}
-                className="rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-              >
-                Export All CSV
-              </button>
-            </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {STATUS_ORDER.map((st) => (
+          <div key={st} className="card-minimal p-3.5">
+            <p className="text-[10px] font-medium tracking-wider text-zinc-400">{st}</p>
+            <p className="mt-1 text-lg font-semibold text-zinc-900">
+              {stats?.by_status[st] ?? 0}
+            </p>
           </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {STATUS_ORDER.map((st) => (
-              <div key={st} className="rounded border border-gray-100 bg-gray-50 p-3">
-                <p className="text-[11px] font-medium text-gray-500">{st}</p>
-                <p className="mt-1 text-lg font-semibold text-gray-900">
-                  {stats?.by_status[st] ?? 0}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Quota &amp; Kill Switch</h2>
-            <Link href="/settings/usage" className="text-xs font-medium text-indigo-600 hover:underline">
-              Manage
-            </Link>
-          </div>
-          {usage ? (
-            <dl className="mt-4 space-y-2.5 text-xs">
-              <div className="flex justify-between">
-                <dt className="text-gray-500">Billing Month</dt>
-                <dd className="font-mono text-gray-900">{usage.billing_month}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-gray-500">Active Jobs</dt>
-                <dd className="font-mono text-gray-900">
-                  {usage.active_jobs} / {usage.max_concurrent_jobs}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-gray-500">Org LLM Kill Switch</dt>
-                <dd
-                  className={`font-semibold ${
-                    usage.llm_kill_switch ? "text-red-600" : "text-emerald-600"
-                  }`}
-                >
-                  {usage.llm_kill_switch ? "ACTIVE (Paused)" : "Normal"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-gray-500">Global Kill Switch</dt>
-                <dd
-                  className={`font-semibold ${
-                    usage.global_llm_kill_switch ? "text-red-600" : "text-emerald-600"
-                  }`}
-                >
-                  {usage.global_llm_kill_switch ? "ACTIVE" : "Normal"}
-                </dd>
-              </div>
-            </dl>
-          ) : (
-            <p className="mt-4 text-xs text-gray-500">Loading usage...</p>
-          )}
-        </div>
+        ))}
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white">
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-gray-900">Recent Invoices</h2>
-          <Link href="/documents" className="text-xs font-medium text-indigo-600 hover:underline">
+      <div className="card-minimal mt-6 overflow-hidden">
+        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Recent</h2>
+          <Link href="/documents" className="text-xs font-medium text-zinc-900 hover:underline">
             View all
           </Link>
         </div>
-        <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-          <thead className="bg-gray-50 text-xs font-medium uppercase text-gray-500">
+        <table className="min-w-full divide-y divide-zinc-100 text-left text-sm">
+          <thead className="bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
             <tr>
-              <th className="px-4 py-2.5">File</th>
-              <th className="px-4 py-2.5">Vendor</th>
-              <th className="px-4 py-2.5">Invoice #</th>
-              <th className="px-4 py-2.5">Total</th>
-              <th className="px-4 py-2.5">Status</th>
-              <th className="px-4 py-2.5 text-right">Actions</th>
+              <th className="px-5 py-2.5">File</th>
+              <th className="px-5 py-2.5">Vendor</th>
+              <th className="px-5 py-2.5">Invoice</th>
+              <th className="px-5 py-2.5">Total</th>
+              <th className="px-5 py-2.5">Status</th>
+              <th className="px-5 py-2.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-zinc-100">
             {recentDocs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-xs text-gray-500">
-                  No documents uploaded yet.
+                <td colSpan={6} className="px-5 py-8 text-center text-xs text-zinc-400">
+                  No documents
                 </td>
               </tr>
             ) : (
               recentDocs.map((doc) => (
-                <tr key={doc.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-2.5 font-medium text-gray-900">{doc.original_filename}</td>
-                  <td className="px-4 py-2.5 text-gray-600">{doc.vendor_name ?? "—"}</td>
-                  <td className="px-4 py-2.5 text-gray-600">{doc.invoice_number ?? "—"}</td>
-                  <td className="px-4 py-2.5 text-gray-600">
+                <tr key={doc.id} className="transition-colors hover:bg-zinc-50/70">
+                  <td className="px-5 py-3 text-xs font-medium text-zinc-900">
+                    {doc.original_filename}
+                  </td>
+                  <td className="px-5 py-3 text-xs text-zinc-600">{doc.vendor_name ?? "—"}</td>
+                  <td className="px-5 py-3 text-xs text-zinc-600">{doc.invoice_number ?? "—"}</td>
+                  <td className="px-5 py-3 text-xs text-zinc-600">
                     {doc.total_amount ? `${doc.currency} ${doc.total_amount}` : "—"}
                   </td>
-                  <td className="px-4 py-2.5">
-                    <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+                  <td className="px-5 py-3">
+                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-800">
                       {doc.status}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-right text-xs">
+                  <td className="px-5 py-3 text-right text-xs">
                     <Link
                       href={`/documents/${doc.id}`}
-                      className="font-medium text-indigo-600 hover:underline"
+                      className="font-medium text-zinc-900 hover:underline"
                     >
                       Open
                     </Link>
