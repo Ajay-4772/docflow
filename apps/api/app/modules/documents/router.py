@@ -11,6 +11,7 @@ from app.core.storage import StorageProvider, get_storage_provider
 from app.models.document import Document
 from app.models.extraction import ExtractedField, ExtractionRun, LineItem
 from app.models.ocr import DocumentPage, OcrResult
+from app.models.validation import ValidationResult
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
 from app.modules.documents.schemas import (
     ConfirmUploadRequest,
@@ -20,12 +21,14 @@ from app.modules.documents.schemas import (
     DocumentOcrOut,
     DocumentOut,
     DocumentPageOcrOut,
+    DocumentValidationOut,
     ExtractedFieldOut,
     ExtractionRunOut,
     LineItemOut,
     OcrBlockOut,
     PresignUploadRequest,
     PresignUploadResponse,
+    ValidationResultOut,
 )
 from app.modules.documents.service import (
     PRESIGN_TTL_SECONDS,
@@ -35,6 +38,7 @@ from app.modules.documents.service import (
     list_documents,
 )
 from app.modules.ocr.pipeline import queue_document_processing
+from app.modules.validation.pipeline import run_validation_pipeline
 from app.workers.celery_app import process_document_task
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
@@ -265,3 +269,64 @@ def get_document_extraction(
         fields=[ExtractedFieldOut.model_validate(f) for f in fields],
         line_items=[LineItemOut.model_validate(i) for i in items],
     )
+
+
+@router.get("/{document_id}/validation", response_model=DocumentValidationOut)
+def get_document_validation(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> DocumentValidationOut:
+    """Return stored deterministic validation results for a document."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    results = list(
+        db.scalars(
+            select(ValidationResult)
+            .where(
+                ValidationResult.document_id == doc.id,
+                ValidationResult.organization_id == actor.organization_id,
+            )
+            .order_by(ValidationResult.created_at)
+        ).all()
+    )
+    passed_count = sum(1 for r in results if r.passed)
+    return DocumentValidationOut(
+        document_id=doc.id,
+        status=doc.status,
+        passed_count=passed_count,
+        failed_count=len(results) - passed_count,
+        results=[ValidationResultOut.model_validate(r) for r in results],
+    )
+
+
+@router.post("/{document_id}/validate", response_model=DocumentValidationOut)
+def trigger_document_validation(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
+    db: Session = Depends(get_db),
+) -> DocumentValidationOut:
+    """Run deterministic validation on an extracted document."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    doc = run_validation_pipeline(
+        db,
+        document_id=doc.id,
+        organization_id=actor.organization_id,
+        actor_user_id=actor.user_id,
+    )
+    return get_document_validation(document_id=doc.id, actor=actor, db=db)

@@ -2,6 +2,12 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.7.0-phase6] - 2026-12-02
+### Added
+- `ValidationResult` model and Alembic migration `0005_phase6_validation` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).
+- Pure Python deterministic GST & financial validation engine (`gst.py`, `engine.py`) using `Decimal` only: required fields, date sequence/future checks, line-item & total reconciliation, GSTIN regex + Mod-36 checksum, state code vs. place of supply, CGST+SGST vs. IGST exclusivity, rate plausibility, HSN/SAC format, file-hash & business-key duplicates, and separate OCR/model confidence thresholds.
+- Validation pipeline wired into Celery worker + `POST /api/v1/documents/{id}/validate` and `GET /api/v1/documents/{id}/validation`.
+
 ## [0.6.0-phase5] - 2026-12-02
 ### Added
 - `ExtractionRun`, `ExtractedField`, and `LineItem` models and Alembic migration `0004_phase5_extraction` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).

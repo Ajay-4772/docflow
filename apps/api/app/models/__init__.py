@@ -11,6 +11,7 @@ from app.models.identity import (
     User,
 )
 from app.models.ocr import DocumentPage, OcrResult
+from app.models.validation import ValidationResult
 
 __all__ = [
     "ApiKey",
@@ -25,4 +26,5 @@ __all__ = [
     "OcrResult",
     "Organization",
     "User",
+    "ValidationResult",
 ]

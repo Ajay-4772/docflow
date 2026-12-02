@@ -45,6 +45,8 @@
 - `POST /api/v1/documents/{document_id}/process` — Queue `UPLOADED` or `FAILED` document for preprocessing & OCR (`202 Accepted`)
 - `GET /api/v1/documents/{document_id}/ocr` — Return preprocessed page renders (signed URLs) and OCR text blocks with bounding boxes
 - `GET /api/v1/documents/{document_id}/extraction` — Return latest `extraction_run`, `extracted_fields` (with evidence + separate trust signals), and `line_items`
+- `POST /api/v1/documents/{document_id}/validate` — Run deterministic GST & financial validation rules and route to `NEEDS_REVIEW` or `APPROVED`
+- `GET /api/v1/documents/{document_id}/validation` — Return stored `validation_results` (rule ID, field, severity, pass/fail, message)
 
 ## Planned Endpoint Groups
 - `/api/v1/reviews/*` *(Phase 7)*

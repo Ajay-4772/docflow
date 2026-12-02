@@ -182,3 +182,28 @@ class DocumentExtractionOut(BaseModel):
     latest_run: ExtractionRunOut | None
     fields: list[ExtractedFieldOut]
     line_items: list[LineItemOut]
+
+
+class ValidationResultOut(BaseModel):
+    """Serialized validation rule result."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    rule_id: str
+    field_name: str | None
+    severity: str
+    passed: bool
+    message: str
+    details: dict[str, object] | None
+    created_at: datetime
+
+
+class DocumentValidationOut(BaseModel):
+    """Validation summary and individual rule outcomes."""
+
+    document_id: uuid.UUID
+    status: str
+    passed_count: int
+    failed_count: int
+    results: list[ValidationResultOut]

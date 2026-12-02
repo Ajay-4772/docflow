@@ -13,6 +13,7 @@ from app.modules.extraction.pipeline import run_extraction_pipeline
 from app.modules.extraction.provider import ExtractionStrategy, get_extraction_provider
 from app.modules.ocr.pipeline import run_ocr_pipeline
 from app.modules.ocr.provider import get_ocr_provider
+from app.modules.validation.pipeline import run_validation_pipeline
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -69,5 +70,11 @@ def process_document_task(self: object, document_id: str, organization_id: str) 
                 document_id=doc_uuid,
                 organization_id=org_uuid,
                 strategy=ExtractionStrategy(settings.extraction_strategy),
+            )
+        if doc.status == "EXTRACTION_COMPLETED":
+            doc = run_validation_pipeline(
+                db,
+                document_id=doc_uuid,
+                organization_id=org_uuid,
             )
         return {"document_id": str(doc.id), "status": doc.status}
