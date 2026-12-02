@@ -33,3 +33,4 @@ Thumbs.db
 .data/
 minio-data/
 postgres-data/
+benchmarks/fixtures/generated/

@@ -27,3 +27,10 @@
 - **Context**: Cross-tenant data leakage is a critical risk for financial/invoice SaaS.
 - **Decision**: Enforce `organization_id` scoping in the FastAPI service layer AND `FORCE ROW LEVEL SECURITY` in PostgreSQL using an unprivileged `app_user` role and `NULLIF(current_setting('app.current_org_id', true), '')::uuid`.
 - **Consequences**: Even a bug in an application query cannot leak rows across organizations.
+
+## ADR-005: Default Extraction Strategy = `hybrid` (`gemini-2.5-flash`)
+- **Date**: 2026-12-02
+- **Status**: Accepted
+- **Context**: `vision_llm` handles tables/stamps well but yields 0% OCR bounding-box evidence on its own; `ocr_llm` is cheapest (\$0.0004/doc) but relies purely on OCR text ordering.
+- **Decision**: Default to `hybrid` (vision + delimited OCR text for extraction, matched back to OCR blocks for bounding-box evidence) behind the provider-agnostic `ExtractionProvider` interface.
+- **Consequences**: Achieves 100% evidence hit rate at ~\$0.0007/doc in pilot runs while keeping `ocr_llm` and `vision_llm` swappable.

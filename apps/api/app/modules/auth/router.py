@@ -1,5 +1,7 @@
 """Authentication API routes."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
@@ -23,7 +25,7 @@ router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 def _set_auth_cookies(response: Response, session_token: str, csrf_token: str) -> None:
     is_secure = get_settings().app_env != "local"
-    same_site = "none" if is_secure else "lax"
+    same_site: Literal["lax", "strict", "none"] = "none" if is_secure else "lax"
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_token,

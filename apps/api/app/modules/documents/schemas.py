@@ -111,3 +111,74 @@ class DocumentOcrOut(BaseModel):
     page_count: int | None
     is_digital_pdf: bool | None
     pages: list[DocumentPageOcrOut]
+
+
+class ExtractedFieldOut(BaseModel):
+    """Serialized extracted field with evidence and separate trust signals."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    field_name: str
+    field_value: str | None
+    evidence_text: str | None
+    page_number: int | None
+    bbox: dict[str, float] | None
+    method: str
+    ocr_confidence: Decimal | None
+    model_confidence: Decimal | None
+    validation_status: str
+    human_status: str
+
+
+class LineItemOut(BaseModel):
+    """Serialized invoice line item."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    line_index: int
+    description: str | None
+    hsn_sac: str | None
+    quantity: Decimal | None
+    unit_price: Decimal | None
+    discount_amount: Decimal
+    taxable_value: Decimal | None
+    cgst_rate: Decimal | None
+    cgst_amount: Decimal | None
+    sgst_rate: Decimal | None
+    sgst_amount: Decimal | None
+    igst_rate: Decimal | None
+    igst_amount: Decimal | None
+    total_amount: Decimal | None
+    page_number: int | None
+    bbox: dict[str, float] | None
+
+
+class ExtractionRunOut(BaseModel):
+    """Serialized extraction run metadata."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    strategy: str
+    provider: str
+    model: str
+    prompt_version: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: Decimal
+    latency_ms: int
+    status: str
+    error_message: str | None
+    created_at: datetime
+
+
+class DocumentExtractionOut(BaseModel):
+    """Extraction runs, fields, and line items for a document."""
+
+    document_id: uuid.UUID
+    status: str
+    latest_run: ExtractionRunOut | None
+    fields: list[ExtractedFieldOut]
+    line_items: list[LineItemOut]

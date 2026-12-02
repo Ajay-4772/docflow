@@ -69,4 +69,13 @@ Each fixture `<doc_id>.pdf` (or `.jpg`/`.png`) is paired with `<doc_id>.ground_t
 6. **Latency (seconds)**: End-to-end p50 and p95 processing time (preprocess + OCR + LLM + validation).
 
 ## 6. Decision Criteria (Phase 5)
-The benchmark runner (`benchmarks/scripts/run_benchmark.py`) will generate a Markdown/JSON report committed to `EVALUATION.md`. The default strategy will be selected to maximize **Field-Level Accuracy** and **Evidence Box Hit Rate** while keeping **Cost per Document** and **p95 Latency** within SMB unit economics.
+The benchmark runner ([run_benchmark.py](file:///c:/Users/ajaya/Desktop/docflow/benchmarks/scripts/run_benchmark.py)) and 35-invoice fixture generator ([generate_fixtures.py](file:///c:/Users/ajaya/Desktop/docflow/benchmarks/scripts/generate_fixtures.py)) are implemented.
+
+### Initial Pilot Benchmark (3 Digital Invoices × 3 Strategies, Live `gemini-2.5-flash`)
+| Strategy | Field Accuracy | Evidence Box Hit Rate | Mean Cost / Doc (USD) | p50 Latency |
+|---|---|---|---|---|
+| `ocr_llm` | 100.0% | 100.0% | \$0.000400 | 2.401s |
+| `vision_llm` | 100.0% | 0.0% | \$0.000681 | 4.451s |
+| **`hybrid` (Default)** | **100.0%** | **100.0%** | **\$0.000698** | **4.528s** |
+
+**Decision**: Default to **`hybrid`** (`ADR-005`) because it preserves visual layout understanding for complex/scanned/rotated invoices while retaining 100% OCR bounding-box evidence matching at ~\$0.0007/doc. Full 35–50 invoice evaluation (including scanned PDFs, rotated photos, and prompt-injection samples) will be published in Phase 11.

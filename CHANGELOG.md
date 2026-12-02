@@ -2,6 +2,13 @@
 
 All notable changes to DocuFlow will be documented in this file.
 
+## [0.6.0-phase5] - 2026-12-02
+### Added
+- `ExtractionRun`, `ExtractedField`, and `LineItem` models and Alembic migration `0004_phase5_extraction` with `FORCE ROW LEVEL SECURITY` (applied to Neon staging).
+- Fixed Pydantic `InvoiceExtractionSchema`, prompt-injection-hardened prompts (`<UNTRUSTED_INVOICE_DATA>`), provider-agnostic `ExtractionProvider`, and `GeminiExtractionProvider` (`google-genai==1.5.0`) with transient `503`/`429` retry.
+- Evidence bounding-box matcher, extraction pipeline, Celery worker chaining, and `GET /api/v1/documents/{id}/extraction`.
+- Benchmark harness (`benchmarks/scripts/generate_fixtures.py` & `run_benchmark.py`) and pilot live evaluation (`hybrid` selected in `ADR-005`).
+
 ## [0.5.0-phase4] - 2026-12-01
 ### Added
 - `DocumentPage` and `OcrResult` models and Alembic migration `0003_phase4_pages_ocr` with `FORCE ROW LEVEL SECURITY`.

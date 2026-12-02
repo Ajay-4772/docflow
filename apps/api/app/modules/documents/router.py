@@ -9,15 +9,20 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.storage import StorageProvider, get_storage_provider
 from app.models.document import Document
+from app.models.extraction import ExtractedField, ExtractionRun, LineItem
 from app.models.ocr import DocumentPage, OcrResult
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
 from app.modules.documents.schemas import (
     ConfirmUploadRequest,
     DocumentDetailOut,
+    DocumentExtractionOut,
     DocumentListOut,
     DocumentOcrOut,
     DocumentOut,
     DocumentPageOcrOut,
+    ExtractedFieldOut,
+    ExtractionRunOut,
+    LineItemOut,
     OcrBlockOut,
     PresignUploadRequest,
     PresignUploadResponse,
@@ -206,4 +211,57 @@ def get_document_ocr(
         page_count=doc.page_count,
         is_digital_pdf=doc.is_digital_pdf,
         pages=page_outs,
+    )
+
+
+@router.get("/{document_id}/extraction", response_model=DocumentExtractionOut)
+def get_document_extraction(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> DocumentExtractionOut:
+    """Return latest extraction run, extracted fields, and line items for a document."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    latest_run = db.scalar(
+        select(ExtractionRun)
+        .where(
+            ExtractionRun.document_id == doc.id,
+            ExtractionRun.organization_id == actor.organization_id,
+        )
+        .order_by(ExtractionRun.created_at.desc())
+        .limit(1)
+    )
+    fields = list(
+        db.scalars(
+            select(ExtractedField).where(
+                ExtractedField.document_id == doc.id,
+                ExtractedField.organization_id == actor.organization_id,
+            )
+        ).all()
+    )
+    items = list(
+        db.scalars(
+            select(LineItem)
+            .where(
+                LineItem.document_id == doc.id,
+                LineItem.organization_id == actor.organization_id,
+            )
+            .order_by(LineItem.line_index)
+        ).all()
+    )
+
+    return DocumentExtractionOut(
+        document_id=doc.id,
+        status=doc.status,
+        latest_run=ExtractionRunOut.model_validate(latest_run) if latest_run else None,
+        fields=[ExtractedFieldOut.model_validate(f) for f in fields],
+        line_items=[LineItemOut.model_validate(i) for i in items],
     )

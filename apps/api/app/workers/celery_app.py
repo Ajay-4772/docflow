@@ -9,6 +9,8 @@ from app.core.database import SessionLocal
 from app.core.logging import configure_logging
 from app.core.observability import init_sentry
 from app.core.storage import get_storage_provider
+from app.modules.extraction.pipeline import run_extraction_pipeline
+from app.modules.extraction.provider import ExtractionStrategy, get_extraction_provider
 from app.modules.ocr.pipeline import run_ocr_pipeline
 from app.modules.ocr.provider import get_ocr_provider
 
@@ -47,13 +49,25 @@ def ping() -> str:
     default_retry_delay=10,
 )  # type: ignore[misc]
 def process_document_task(self: object, document_id: str, organization_id: str) -> dict[str, str]:
-    """Run preprocessing and OCR for an uploaded document."""
+    """Run preprocessing, OCR, and LLM extraction (if configured) for a document."""
+    storage = get_storage_provider()
+    doc_uuid = uuid.UUID(document_id)
+    org_uuid = uuid.UUID(organization_id)
     with SessionLocal() as db:
         doc = run_ocr_pipeline(
             db,
-            get_storage_provider(),
+            storage,
             get_ocr_provider(),
-            document_id=uuid.UUID(document_id),
-            organization_id=uuid.UUID(organization_id),
+            document_id=doc_uuid,
+            organization_id=org_uuid,
         )
+        if doc.status == "OCR_COMPLETED" and settings.gemini_api_key:
+            doc = run_extraction_pipeline(
+                db,
+                storage,
+                get_extraction_provider(),
+                document_id=doc_uuid,
+                organization_id=org_uuid,
+                strategy=ExtractionStrategy(settings.extraction_strategy),
+            )
         return {"document_id": str(doc.id), "status": doc.status}

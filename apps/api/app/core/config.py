@@ -39,6 +39,11 @@ class Settings(BaseSettings):
 
     max_upload_size_bytes: int = 20 * 1024 * 1024  # 20 MB
 
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-2.5-flash"
+    extraction_strategy: str = "hybrid"
+    gemini_api_key: str = ""
+
     sentry_dsn: str = ""
 
     @property
