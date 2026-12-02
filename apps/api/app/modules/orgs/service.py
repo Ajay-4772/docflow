@@ -50,7 +50,6 @@ def update_org_settings(
         metadata={"updated_fields": sorted(changes.keys())},
     )
     db.commit()
-    db.refresh(org)
     return org
 
 
@@ -124,7 +123,6 @@ def update_member_role(
         },
     )
     db.commit()
-    db.refresh(membership)
     return membership
 
 
@@ -160,7 +158,6 @@ def create_invitation(
         metadata={"email": inv.email, "role": inv.role},
     )
     db.commit()
-    db.refresh(inv)
     return inv, raw_token
 
 
@@ -247,5 +244,4 @@ def accept_invitation(
         metadata={"role": inv.role},
     )
     db.commit()
-    db.refresh(membership)
     return user, org, membership

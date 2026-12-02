@@ -116,7 +116,6 @@ def record_document_usage(
         existing.pages_processed = max(existing.pages_processed, pages_processed)
         existing.llm_cost_usd = max(existing.llm_cost_usd, llm_cost_usd)
         db.commit()
-        db.refresh(existing)
         return existing
 
     rec = UsageRecord(
@@ -129,7 +128,6 @@ def record_document_usage(
     )
     db.add(rec)
     db.commit()
-    db.refresh(rec)
     return rec
 
 
@@ -155,5 +153,4 @@ def set_org_kill_switch(
         metadata={"llm_kill_switch": enabled},
     )
     db.commit()
-    db.refresh(org)
     return org

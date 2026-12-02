@@ -71,9 +71,6 @@ def signup_user_and_org(
         metadata={"role": "owner"},
     )
     db.commit()
-    db.refresh(org)
-    db.refresh(user)
-    db.refresh(membership)
     return user, org, membership
 
 

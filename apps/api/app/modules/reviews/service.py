@@ -234,7 +234,6 @@ def submit_review_decision(
         metadata={"notes": payload.notes},
     )
     db.commit()
-    db.refresh(doc)
     return doc
 
 

@@ -179,7 +179,6 @@ def confirm_upload(
         },
     )
     db.commit()
-    db.refresh(doc)
     return doc
 
 

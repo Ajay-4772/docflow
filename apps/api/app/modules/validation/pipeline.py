@@ -211,5 +211,4 @@ def run_validation_pipeline(
         },
     )
     db.commit()
-    db.refresh(doc)
     return doc

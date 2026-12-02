@@ -51,7 +51,6 @@ def create_org_api_key(
         metadata={"name": api_key.name, "scopes": api_key.scopes},
     )
     db.commit()
-    db.refresh(api_key)
     return api_key, raw_key
 
 
@@ -94,5 +93,4 @@ def revoke_org_api_key(
             request=request,
         )
         db.commit()
-        db.refresh(api_key)
     return api_key

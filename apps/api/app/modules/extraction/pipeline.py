@@ -157,7 +157,6 @@ def run_extraction_pipeline(
         doc.error_code = "EXTRACTION_FAILED"
         doc.error_message = str(exc)[:500]
         db.commit()
-        db.refresh(doc)
         return doc
 
     # Idempotent cleanup of prior extracted fields / line items on retry
@@ -271,5 +270,4 @@ def run_extraction_pipeline(
         },
     )
     db.commit()
-    db.refresh(doc)
     return doc

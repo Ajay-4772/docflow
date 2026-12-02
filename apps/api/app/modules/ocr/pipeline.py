@@ -59,7 +59,6 @@ def queue_document_processing(
         resource_id=doc.id,
     )
     db.commit()
-    db.refresh(doc)
     return doc
 
 
@@ -157,7 +156,6 @@ def run_ocr_pipeline(
             metadata={"page_count": len(pages), "is_digital_pdf": doc.is_digital_pdf},
         )
         db.commit()
-        db.refresh(doc)
         return doc
     except PreprocessingError as exc:
         db.rollback()
@@ -168,7 +166,6 @@ def run_ocr_pipeline(
             doc.error_code = "PREPROCESSING_ERROR"
             doc.error_message = str(exc)[:500]
             db.commit()
-            db.refresh(doc)
             return doc
         raise
     except Exception as exc:
@@ -181,6 +178,5 @@ def run_ocr_pipeline(
             doc.error_code = "OCR_ERROR"
             doc.error_message = str(exc)[:500]
             db.commit()
-            db.refresh(doc)
             return doc
         raise

@@ -181,7 +181,6 @@ def update_me(
         request=request,
     )
     db.commit()
-    db.refresh(user)
     return AuthUserOut(
         user_id=user.id,
         email=user.email,
