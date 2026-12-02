@@ -12,7 +12,7 @@ dependencies = [
     "psycopg[binary]==3.2.3",
     "alembic==1.14.0",
     "celery==5.4.0",
-    "redis==5.2.1",
+    "redis==6.2.0",
     "boto3==1.35.90",
     "httpx==0.28.1",
     "argon2-cffi==23.1.0",
