@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DocuFlow — GST Invoice Intelligence",
+  title: "Docflow — GST Invoice Intelligence",
   description: "Turn every invoice into validated, GST-ready data.",
 };
 

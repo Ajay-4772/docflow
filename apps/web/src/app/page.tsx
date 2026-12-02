@@ -63,7 +63,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-            Turn every invoice into validated, GST-ready data. DocuFlow combines intelligent
+            Turn every invoice into validated, GST-ready data. Docflow combines intelligent
             extraction with deterministic checks, so your team reviews only what matters.
           </p>
 
@@ -103,18 +103,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* See DocuFlow in action */}
+      {/* See Docflow in action */}
       <section id="preview" className="bg-[var(--bg-soft)] px-6 py-20">
         <div className="mx-auto max-w-5xl space-y-10">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-              See DocuFlow in action
+              See Docflow in action
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
               From invoice to approval, without the busywork.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              See how DocuFlow finds uncertain values, links them to source evidence, and keeps a
+              See how Docflow finds uncertain values, links them to source evidence, and keeps a
               human in control.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function HomePage() {
             </p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Generic OCR reads text.
-              <span className="block">DocuFlow understands invoices.</span>
+              <span className="block">Docflow understands invoices.</span>
             </h2>
             <p className="text-sm leading-relaxed text-emerald-100/70">
               Purpose-built checks catch the details that create downstream reconciliation work.
@@ -268,7 +268,7 @@ export default function HomePage() {
               Invoice intelligence for modern finance teams.
             </span>
           </div>
-          <span className="text-xs text-[var(--ink-muted)]">&copy; 2026 DocuFlow</span>
+          <span className="text-xs text-[var(--ink-muted)]">&copy; 2026 Docflow</span>
         </div>
       </footer>
     </div>

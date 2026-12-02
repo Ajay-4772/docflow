@@ -1,1 +1,1 @@
-"""DocuFlow backend package."""
+"""Docflow backend package."""

@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for DocuFlow."""
+"""FastAPI application entrypoint for Docflow."""
 
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,7 +26,7 @@ def create_app() -> FastAPI:
     init_sentry()
 
     app = FastAPI(
-        title="DocuFlow API",
+        title="Docflow API",
         version="0.1.0",
         docs_url="/docs" if settings.app_env != "production" else None,
         redoc_url="/redoc" if settings.app_env != "production" else None,

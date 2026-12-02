@@ -23,7 +23,7 @@ export function ProductDemo() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#e2e6e3]" />
         </div>
         <span className="rounded-md border border-[var(--border)] bg-white px-6 py-0.5 text-[11px] text-[var(--ink-muted)]">
-          app.docuflow.in
+          app.docflow.in
         </span>
         <div className="w-10" />
       </div>
