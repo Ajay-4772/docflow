@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { adminFetch } from "@/lib/api";
+import { AdminApiError, adminFetch } from "@/lib/api";
 
 type AuditItem = {
   id: string;
@@ -28,12 +28,11 @@ export default function AdminAuditPage() {
       const rows = await adminFetch<AuditItem[]>(`/api/v1/admin/audit${qs}`);
       setEvents(rows);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to load audit log";
-      if (msg.includes("401")) {
-        router.push("/login");
+      if (err instanceof AdminApiError && err.status === 401) {
+        router.replace("/login");
         return;
       }
-      setError(msg);
+      setError(err instanceof Error ? err.message : "Failed to load audit log");
     }
   }
 
@@ -44,10 +43,12 @@ export default function AdminAuditPage() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[var(--ink)]">Platform Audit Log</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
+            Platform Audit Log
+          </h1>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">
             Global security, login, and administrative events across all tenants.
           </p>
         </div>
@@ -57,6 +58,9 @@ export default function AdminAuditPage() {
             placeholder="Filter event_type (e.g. auth.login_failed)"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void loadAudit(filter);
+            }}
             className="w-64 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs focus:border-[var(--accent)] focus:outline-none"
           />
           <button
@@ -87,25 +91,43 @@ export default function AdminAuditPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
-            {events.map((ev) => (
-              <tr key={ev.id}>
-                <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {new Date(ev.created_at).toLocaleString()}
-                </td>
-                <td className="px-4 py-2.5 font-mono font-medium text-[var(--ink)]">
-                  {ev.event_type}
-                </td>
-                <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {ev.organization_id ?? "—"}
-                </td>
-                <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {ev.ip_address ?? "—"}
-                </td>
-                <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {ev.metadata ? JSON.stringify(ev.metadata) : "—"}
+            {events.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-xs text-[var(--ink-muted)]">
+                  No audit events found.
                 </td>
               </tr>
-            ))}
+            ) : (
+              events.map((ev) => (
+                <tr key={ev.id} className="hover:bg-[#fafbfa]">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {new Date(ev.created_at).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <span
+                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-medium ${
+                        ev.event_type.includes("failed")
+                          ? "bg-red-50 text-red-700"
+                          : ev.event_type.startsWith("admin.")
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-zinc-100 text-zinc-800"
+                      }`}
+                    >
+                      {ev.event_type}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {ev.organization_id ?? "—"}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {ev.ip_address ?? "—"}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {ev.metadata ? JSON.stringify(ev.metadata) : "—"}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
