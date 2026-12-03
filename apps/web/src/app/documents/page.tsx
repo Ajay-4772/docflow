@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Loader2, Play, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
@@ -76,6 +76,9 @@ export default function DocumentsListPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
+  const [bulkNotice, setBulkNotice] = useState<string | null>(null);
   const limit = 20;
 
   async function loadDocuments(nextOffset = offset, nextStatus = statusFilter, nextSearch = search) {
@@ -109,14 +112,70 @@ export default function DocumentsListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset, statusFilter]);
 
+  function toggleSelect(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  function toggleSelectAll() {
+    if (!data) return;
+    const allIds = data.items.map((d) => d.id);
+    if (allIds.every((id) => selectedIds.includes(id))) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(allIds);
+    }
+  }
+
+  async function handleBulkProcess() {
+    if (selectedIds.length === 0) return;
+    setBulkProcessing(true);
+    setError(null);
+    setBulkNotice(null);
+    try {
+      const res = await apiFetch<{
+        queued_ids: string[];
+        skipped: { document_id: string; reason: string }[];
+      }>("/api/v1/documents/bulk-process", {
+        method: "POST",
+        body: JSON.stringify({ document_ids: selectedIds }),
+      });
+      setBulkNotice(
+        `Queued ${res.queued_ids.length} invoice(s) for processing` +
+          (res.skipped.length > 0 ? ` (${res.skipped.length} skipped)` : "."),
+      );
+      setSelectedIds([]);
+      await loadDocuments(offset, statusFilter, search);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk processing failed");
+    } finally {
+      setBulkProcessing(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">Documents</h1>
-        <p className="mt-1 text-xs text-[var(--ink-muted)]">
-          All invoices uploaded to your workspace.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">Documents</h1>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">
+            All invoices uploaded to your workspace. Select multiple invoices to bulk-process.
+          </p>
+        </div>
+        <Link
+          href="/documents/upload"
+          className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+        >
+          Bulk Upload Invoices
+        </Link>
       </div>
+
+      {bulkNotice && (
+        <div className="rounded-lg border border-emerald-200 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs font-medium text-[#115e59]">
+          {bulkNotice}
+        </div>
+      )}
 
       {error && (
         <div
@@ -170,10 +229,52 @@ export default function DocumentsListPage() {
           </div>
         </div>
 
+        {selectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--accent-soft)]/50 px-5 py-2.5 text-xs">
+            <span className="font-medium text-[#115e59]">
+              {selectedIds.length} invoice{selectedIds.length === 1 ? "" : "s"} selected
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                disabled={bulkProcessing}
+                onClick={() => void handleBulkProcess()}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              >
+                {bulkProcessing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>Process Selected</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-[var(--border)] text-left text-xs">
           <thead className="bg-[#fafbfa] text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <tr>
+              <th className="w-10 px-4 py-3">
+                <input
+                  type="checkbox"
+                  aria-label="Select all documents"
+                  checked={
+                    Boolean(data?.items.length) &&
+                    data!.items.every((doc) => selectedIds.includes(doc.id))
+                  }
+                  onChange={toggleSelectAll}
+                  className="h-3.5 w-3.5 rounded border-[var(--border)] accent-[var(--accent)]"
+                />
+              </th>
               <th className="px-5 py-3">Vendor</th>
               <th className="px-5 py-3">Invoice</th>
               <th className="px-5 py-3">Date</th>
@@ -185,19 +286,28 @@ export default function DocumentsListPage() {
           <tbody className="divide-y divide-[var(--border)]">
             {!data ? (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-xs text-[var(--ink-muted)]">
+                <td colSpan={7} className="px-5 py-8 text-center text-xs text-[var(--ink-muted)]">
                   Loading documents...
                 </td>
               </tr>
             ) : data.items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-xs text-[var(--ink-muted)]">
+                <td colSpan={7} className="px-5 py-8 text-center text-xs text-[var(--ink-muted)]">
                   No documents match your filter.
                 </td>
               </tr>
             ) : (
               data.items.map((doc) => (
                 <tr key={doc.id} className="transition-colors hover:bg-[var(--bg-soft)]/50">
+                  <td className="px-4 py-3.5">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${doc.original_filename}`}
+                      checked={selectedIds.includes(doc.id)}
+                      onChange={() => toggleSelect(doc.id)}
+                      className="h-3.5 w-3.5 rounded border-[var(--border)] accent-[var(--accent)]"
+                    />
+                  </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f3f5f3] text-[11px] font-semibold text-[var(--ink-muted)]">

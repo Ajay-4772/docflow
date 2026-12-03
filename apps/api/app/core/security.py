@@ -72,6 +72,7 @@ class SessionStore(Protocol):
     def create(self, user_id: uuid.UUID, organization_id: uuid.UUID) -> tuple[str, SessionData]: ...
     def get(self, session_token: str) -> SessionData | None: ...
     def delete(self, session_token: str) -> None: ...
+    def delete_user_sessions(self, user_id: uuid.UUID) -> None: ...
 
 
 class RedisSessionStore:
@@ -82,6 +83,9 @@ class RedisSessionStore:
 
     def _key(self, session_token: str) -> str:
         return f"session:{sha256_hex(session_token)}"
+
+    def _user_sessions_key(self, user_id: uuid.UUID) -> str:
+        return f"user_sessions:{user_id}"
 
     def create(self, user_id: uuid.UUID, organization_id: uuid.UUID) -> tuple[str, SessionData]:
         token = secrets.token_urlsafe(32)
@@ -98,7 +102,11 @@ class RedisSessionStore:
                 "csrf_token": csrf_token,
             }
         )
-        self._client.setex(self._key(token), SESSION_TTL_SECONDS, payload)
+        session_key = self._key(token)
+        self._client.setex(session_key, SESSION_TTL_SECONDS, payload)
+        user_key = self._user_sessions_key(user_id)
+        self._client.sadd(user_key, session_key)
+        self._client.expire(user_key, SESSION_TTL_SECONDS)
         return token, data
 
     def get(self, session_token: str) -> SessionData | None:
@@ -114,6 +122,13 @@ class RedisSessionStore:
 
     def delete(self, session_token: str) -> None:
         self._client.delete(self._key(session_token))
+
+    def delete_user_sessions(self, user_id: uuid.UUID) -> None:
+        user_key = self._user_sessions_key(user_id)
+        session_keys = list(self._client.smembers(user_key))
+        if session_keys:
+            self._client.delete(*session_keys)
+        self._client.delete(user_key)
 
 
 def get_session_store() -> SessionStore:

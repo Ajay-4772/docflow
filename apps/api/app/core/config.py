@@ -53,6 +53,15 @@ class Settings(BaseSettings):
     super_admin_password: str = ""
     super_admin_secret: str = "dev-super-admin-secret-change-in-production"
 
+    web_app_url: str = "http://localhost:3000"
+    resend_api_key: str = ""
+    resend_from_email: str = "Docflow <onboarding@resend.dev>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "noreply@docflow.in"
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS origins."""

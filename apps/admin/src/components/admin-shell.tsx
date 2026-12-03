@@ -9,6 +9,8 @@ import { adminFetch } from "@/lib/api";
 const NAV_ITEMS = [
   { href: "/", label: "Overview" },
   { href: "/organizations", label: "Organizations" },
+  { href: "/users", label: "Users" },
+  { href: "/records", label: "Records" },
   { href: "/audit", label: "Audit Log" },
 ] as const;
 
@@ -19,6 +21,8 @@ interface AdminMeResponse {
 
 function getPageTitle(pathname: string): string {
   if (pathname === "/organizations") return "Organizations";
+  if (pathname === "/users") return "Users";
+  if (pathname === "/records") return "Database Records";
   if (pathname === "/audit") return "Audit Log";
   return "Overview";
 }
@@ -53,6 +57,31 @@ function NavIcon({ href, active }: { href: string; active: boolean }) {
           stroke={stroke}
           strokeWidth="1.4"
           strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (href === "/users") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="6" cy="5.5" r="2.25" stroke={stroke} strokeWidth="1.4" />
+        <path
+          d="M2 13c0-2 1.8-3.25 4-3.25s4 1.25 4 3.25M11 4.5a2 2 0 0 1 0 3.5M14 13c0-1.5-1.1-2.6-2.5-3"
+          stroke={stroke}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (href === "/records") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <ellipse cx="8" cy="4" rx="5" ry="2" stroke={stroke} strokeWidth="1.4" />
+        <path
+          d="M3 4v8c0 1.1 2.24 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.24 2 5 2s5-.9 5-2"
+          stroke={stroke}
+          strokeWidth="1.4"
         />
       </svg>
     );
@@ -351,7 +380,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8 pb-20 lg:pb-10">{children}</main>
 
         {/* Mobile Bottom Nav */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 border-t border-[#e5e9e4] bg-white grid grid-cols-3">
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 border-t border-[#e5e9e4] bg-white grid grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (

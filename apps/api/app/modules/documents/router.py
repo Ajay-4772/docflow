@@ -4,7 +4,7 @@ import uuid
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -217,6 +217,63 @@ def trigger_document_processing(
     )
     process_document_task.delay(str(doc.id), str(actor.organization_id))
     return DocumentOut.model_validate(doc)
+
+
+class BulkProcessRequest(BaseModel):
+    """Batch request to queue multiple documents for extraction."""
+
+    document_ids: list[uuid.UUID] = Field(min_length=1, max_length=50)
+
+
+class BulkProcessSkippedItem(BaseModel):
+    """Document skipped during bulk processing."""
+
+    document_id: uuid.UUID
+    reason: str
+
+
+class BulkProcessResponse(BaseModel):
+    """Summary of queued and skipped documents."""
+
+    queued_ids: list[uuid.UUID]
+    skipped: list[BulkProcessSkippedItem]
+
+
+@router.post(
+    "/bulk-process",
+    response_model=BulkProcessResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(rate_limit(scope="docs_bulk_process", limit=10, window_seconds=60))],
+)
+def bulk_process_documents(
+    payload: BulkProcessRequest,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
+    db: Session = Depends(get_db),
+) -> BulkProcessResponse:
+    """Queue up to 50 UPLOADED or FAILED documents for background OCR & extraction."""
+    queued_ids: list[uuid.UUID] = []
+    skipped: list[BulkProcessSkippedItem] = []
+
+    for doc_id in dict.fromkeys(payload.document_ids):
+        try:
+            doc = queue_document_processing(
+                db,
+                document_id=doc_id,
+                organization_id=actor.organization_id,
+                actor_user_id=actor.user_id,
+            )
+            process_document_task.delay(str(doc.id), str(actor.organization_id))
+            queued_ids.append(doc.id)
+        except HTTPException as exc:
+            db.rollback()
+            skipped.append(
+                BulkProcessSkippedItem(
+                    document_id=doc_id,
+                    reason=str(exc.detail),
+                )
+            )
+
+    return BulkProcessResponse(queued_ids=queued_ids, skipped=skipped)
 
 
 @router.get("/{document_id}/ocr", response_model=DocumentOcrOut)

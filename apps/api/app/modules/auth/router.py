@@ -18,8 +18,23 @@ from app.core.security import (
 from app.models.identity import Organization, User
 from app.modules.audit.service import record_audit_event
 from app.modules.auth.deps import ActorContext, get_current_actor
-from app.modules.auth.schemas import AuthUserOut, LoginRequest, ProfileUpdateRequest, SignupRequest
-from app.modules.auth.service import authenticate_user, signup_user_and_org
+from app.modules.auth.schemas import (
+    AuthMessageOut,
+    AuthUserOut,
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    LoginRequest,
+    ProfileUpdateRequest,
+    ResetPasswordRequest,
+    SignupRequest,
+)
+from app.modules.auth.service import (
+    authenticate_user,
+    change_user_password,
+    request_password_reset,
+    reset_password_with_token,
+    signup_user_and_org,
+)
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -190,3 +205,77 @@ def update_me(
         role=actor.role,
         csrf_token=actor.csrf_token or "",
     )
+
+
+@router.post(
+    "/change-password",
+    response_model=AuthMessageOut,
+    dependencies=[Depends(rate_limit(scope="auth_change_password", limit=10, window_seconds=60))],
+)
+def change_password(
+    payload: ChangePasswordRequest,
+    request: Request,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+    session_store: SessionStore = Depends(get_session_store),
+) -> AuthMessageOut:
+    """Change password for the currently signed-in user."""
+    if actor.user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="API key callers do not have a user password",
+        )
+    user = db.get(User, actor.user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+
+    change_user_password(
+        db,
+        user,
+        organization_id=actor.organization_id,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+        request=request,
+        session_store=session_store,
+    )
+    return AuthMessageOut(message="Password updated successfully.")
+
+
+@router.post(
+    "/forgot-password",
+    response_model=AuthMessageOut,
+    dependencies=[Depends(rate_limit(scope="auth_forgot_password", limit=5, window_seconds=60))],
+)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> AuthMessageOut:
+    """Request a password reset link by email."""
+    dev_url = request_password_reset(db, payload.email, request=request)
+    return AuthMessageOut(
+        message="If an account with that email exists, a password reset link has been sent.",
+        dev_reset_url=dev_url,
+    )
+
+
+@router.post(
+    "/reset-password",
+    response_model=AuthMessageOut,
+    dependencies=[Depends(rate_limit(scope="auth_reset_password", limit=10, window_seconds=60))],
+)
+def reset_password(
+    payload: ResetPasswordRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    session_store: SessionStore = Depends(get_session_store),
+) -> AuthMessageOut:
+    """Reset password using a one-time reset token."""
+    reset_password_with_token(
+        db,
+        token=payload.token,
+        new_password=payload.new_password,
+        request=request,
+        session_store=session_store,
+    )
+    return AuthMessageOut(message="Your password has been reset. You can now sign in.")

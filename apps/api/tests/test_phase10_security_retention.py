@@ -41,6 +41,10 @@ class _MemSessions:
     def delete(self, session_token: str) -> None:
         self._s.pop(session_token, None)
 
+    def delete_user_sessions(self, user_id: uuid.UUID) -> None:
+        for tok in [t for t, s in self._s.items() if s.user_id == user_id]:
+            self._s.pop(tok, None)
+
 
 class _MemStorage:
     def __init__(self) -> None:
