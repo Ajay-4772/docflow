@@ -43,10 +43,11 @@ export default function ForgotPasswordPage() {
         className="surface-card p-8 shadow-sm"
       >
         <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)]">
-          Reset your password
+          Request password reset
         </h1>
         <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-          Enter your work email and we&apos;ll send you a one-time link to choose a new password.
+          Submit your work email to log a password reset request. Your Docflow administrator can
+          provide your one-time reset link (valid for 30 minutes).
         </p>
 
         {error && (

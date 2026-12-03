@@ -71,6 +71,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUserDetail | null>(null);
   const [inspectLoading, setInspectLoading] = useState(false);
   const [resetLink, setResetLink] = useState<string | null>(null);
+  const [copiedResetLink, setCopiedResetLink] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<AdminUserSummary | null>(null);
@@ -136,6 +137,7 @@ export default function AdminUsersPage() {
   async function generateResetLink(userId: string) {
     setActionBusy(true);
     setError(null);
+    setCopiedResetLink(false);
     try {
       const res = await adminFetch<{ reset_url: string }>(
         `/api/v1/admin/users/${userId}/reset-link`,
@@ -147,6 +149,13 @@ export default function AdminUsersPage() {
     } finally {
       setActionBusy(false);
     }
+  }
+
+  async function copyResetLink() {
+    if (!resetLink) return;
+    await navigator.clipboard.writeText(resetLink);
+    setCopiedResetLink(true);
+    setTimeout(() => setCopiedResetLink(false), 2000);
   }
 
   async function confirmDeleteUser() {
@@ -408,11 +417,20 @@ export default function AdminUsersPage() {
                 </div>
 
                 {resetLink && (
-                  <div className="rounded-xl border border-[#bbf7d0] bg-[#eaf4ee] p-3.5">
-                    <p className="font-semibold text-[#145334]">One-Time Password Reset URL:</p>
-                    <p className="mt-1 break-all font-mono text-[11px] text-[#111827]">
-                      {resetLink}
-                    </p>
+                  <div className="rounded-xl border border-[#bbf7d0] bg-[#eaf4ee] p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-[#145334]">
+                        One-Time Password Reset URL (valid 30 min):
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void copyResetLink()}
+                        className="rounded-md border border-[#145334]/20 bg-white px-2.5 py-1 text-[11px] font-medium text-[#145334] hover:bg-[#f8faf7]"
+                      >
+                        {copiedResetLink ? "Copied!" : "Copy Link"}
+                      </button>
+                    </div>
+                    <p className="break-all font-mono text-[11px] text-[#111827]">{resetLink}</p>
                   </div>
                 )}
 
