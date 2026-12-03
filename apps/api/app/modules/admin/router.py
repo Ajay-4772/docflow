@@ -20,6 +20,7 @@ from app.core.database import get_db
 from app.core.health import check_database_ready, check_redis_ready, check_storage_ready
 from app.core.rate_limit import rate_limit
 from app.core.rls import set_rls_super_admin
+from app.core.security import SessionStore, get_session_store
 from app.core.storage import StorageProvider, get_storage_provider
 from app.models.document import Document
 from app.models.identity import ApiKey, AuditEvent, Invitation, Membership, Organization, User
@@ -571,6 +572,7 @@ def admin_update_user(
     request: Request,
     admin_email: str = Depends(require_super_admin),
     db: Session = Depends(get_db),
+    session_store: SessionStore = Depends(get_session_store),
 ) -> AdminUserSummary:
     """Activate or suspend a user account."""
     user = db.get(User, user_id)
@@ -591,6 +593,8 @@ def admin_update_user(
         },
     )
     db.commit()
+    if not user.is_active:
+        session_store.delete_user_sessions(user.id)
 
     detail = admin_get_user(user_id=user_id, _=admin_email, db=db)
     return AdminUserSummary(
@@ -636,6 +640,7 @@ def admin_delete_user(
     request: Request,
     admin_email: str = Depends(require_super_admin),
     db: Session = Depends(get_db),
+    session_store: SessionStore = Depends(get_session_store),
 ) -> AdminUserDeleteOut:
     """Delete a user account while preserving immutable audit history."""
     user = db.get(User, user_id)
@@ -653,6 +658,7 @@ def admin_delete_user(
     )
     db.delete(user)
     db.commit()
+    session_store.delete_user_sessions(user_id)
     return AdminUserDeleteOut(deleted_user_id=user_id, email=deleted_email)
 
 
