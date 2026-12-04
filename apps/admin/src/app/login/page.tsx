@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
       if (err instanceof AdminApiError) {
         setError(err.message);
       } else {
-        setError("Failed to connect to Docflow API");
+        setError("Failed to connect to Vorzon Docs API");
       }
     } finally {
       setSubmitting(false);
@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-[430px] rounded-2xl border border-[#e5e9e4] bg-white px-8 py-9 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
         <div className="flex flex-col items-center text-center">
           <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-[#145334] text-base font-semibold text-white">
-            Df
+            VD
             <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-[#e5e9e4] bg-white text-[#145334] shadow-sm">
               <svg width="11" height="11" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
@@ -173,12 +173,12 @@ export default function AdminLoginPage() {
               strokeLinejoin="round"
             />
           </svg>
-          <span>Restricted to authorized Docflow administrators</span>
+          <span>Restricted to authorized Vorzon Docs administrators</span>
         </div>
       </div>
 
       <p className="mt-5 text-[11px] text-[#9ca3af]">
-        Docflow Control Plane · Secured access
+        Vorzon Docs Control Plane · Secured access
       </p>
     </div>
   );

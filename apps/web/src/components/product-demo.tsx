@@ -51,7 +51,7 @@ export function ProductDemo() {
               </span>
               <span>
                 <span className="block text-xs font-semibold">Watch product preview</span>
-                <span className="block text-[11px] text-emerald-100/75">35 seconds · Live Docflow UI</span>
+                <span className="block text-[11px] text-emerald-100/75">35 seconds · Live Vorzon Docs UI</span>
               </span>
             </button>
           </div>

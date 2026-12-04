@@ -27,7 +27,7 @@ def create_app() -> FastAPI:
     init_sentry()
 
     app = FastAPI(
-        title="Docflow API",
+        title="Vorzon Docs API",
         version="0.1.0",
         docs_url="/docs" if settings.app_env != "production" else None,
         redoc_url="/redoc" if settings.app_env != "production" else None,

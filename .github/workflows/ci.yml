@@ -1,4 +1,4 @@
-name: Docflow CI
+name: Vorzon Docs CI
 
 on:
   push:

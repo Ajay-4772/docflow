@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
           Request password reset
         </h1>
         <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-          Submit your work email to log a password reset request. Your Docflow administrator can
+          Submit your work email to log a password reset request. Your Vorzon Docs administrator can
           provide your one-time reset link (valid for 30 minutes).
         </p>
 

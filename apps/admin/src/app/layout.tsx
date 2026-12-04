@@ -16,8 +16,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Docflow Admin — Platform Control Plane",
-  description: "Isolated Super Admin console for Docflow.",
+  title: "Vorzon Docs Admin — Platform Control Plane",
+  description: "Isolated Super Admin console for Vorzon Docs.",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

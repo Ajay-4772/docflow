@@ -175,10 +175,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <header className="h-16 border-b border-[#e5e9e4] bg-white px-6 flex items-center justify-between">
           <Link href="/login" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#145334] text-xs font-semibold text-white">
-              Df
+              VD
             </span>
             <span className="text-[15px] font-semibold tracking-tight text-[#111827]">
-              Docflow Admin
+              Vorzon Docs Admin
             </span>
           </Link>
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e9e4] bg-[#fafbf9] px-3 py-1.5 text-xs font-medium text-[#374151]">
@@ -201,10 +201,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="px-5 pt-5 pb-4">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#145334] text-xs font-semibold text-white">
-              Df
+              VD
             </span>
             <span className="text-[15px] font-semibold tracking-tight text-[#111827]">
-              Docflow Admin
+              Vorzon Docs Admin
             </span>
           </Link>
         </div>

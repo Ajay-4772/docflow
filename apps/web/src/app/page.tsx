@@ -63,7 +63,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-            Turn every invoice into validated, GST-ready data. Docflow combines intelligent
+            Turn every invoice into validated, GST-ready data. Vorzon Docs combines intelligent
             extraction with deterministic checks, so your team reviews only what matters.
           </p>
 
@@ -108,13 +108,13 @@ export default function HomePage() {
         <div className="mx-auto max-w-5xl space-y-10">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-              See Docflow in action
+              See Vorzon Docs in action
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
               From invoice to approval, without the busywork.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              See how Docflow finds uncertain values, links them to source evidence, and keeps a
+              See how Vorzon Docs finds uncertain values, links them to source evidence, and keeps a
               human in control.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function HomePage() {
             </p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Generic OCR reads text.
-              <span className="block">Docflow understands invoices.</span>
+              <span className="block">Vorzon Docs understands invoices.</span>
             </h2>
             <p className="text-sm leading-relaxed text-emerald-100/70">
               Purpose-built checks catch the details that create downstream reconciliation work.
@@ -275,7 +275,7 @@ export default function HomePage() {
             <Link href="/terms" className="hover:text-[var(--ink)] hover:underline">
               Terms &amp; Conditions
             </Link>
-            <span>&copy; 2026 Docflow</span>
+            <span>&copy; 2026 Vorzon Docs</span>
           </div>
         </div>
       </footer>

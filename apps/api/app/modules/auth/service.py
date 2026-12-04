@@ -150,7 +150,7 @@ def _send_reset_email(recipient_email: str, reset_url: str) -> bool:
     settings = get_settings()
     body_text = (
         "Hello,\n\n"
-        "We received a request to reset your Docflow password.\n"
+        "We received a request to reset your Vorzon Docs password.\n"
         f"Use the link below within {RESET_TOKEN_TTL_MINUTES} minutes:\n\n"
         f"{reset_url}\n\n"
         "If you did not request this, you can safely ignore this email.\n"
@@ -182,7 +182,7 @@ def _send_reset_email(recipient_email: str, reset_url: str) -> bool:
         return False
 
     msg = EmailMessage()
-    msg["Subject"] = "Reset your Docflow password"
+    msg["Subject"] = "Reset your Vorzon Docs password"
     msg["From"] = settings.smtp_from_email
     msg["To"] = recipient_email
     msg.set_content(body_text)

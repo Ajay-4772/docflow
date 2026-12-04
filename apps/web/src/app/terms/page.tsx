@@ -16,7 +16,7 @@ export default function TermsPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-[var(--ink)]">1. Acceptance of Terms</h2>
         <p>
-          By creating a workspace or using Docflow, you agree to these Terms &amp; Conditions and
+          By creating a workspace or using Vorzon Docs, you agree to these Terms &amp; Conditions and
           our Privacy Policy on behalf of yourself and your organization.
         </p>
       </section>
@@ -44,7 +44,7 @@ export default function TermsPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-[var(--ink)]">4. Limitation of Liability</h2>
         <p>
-          Docflow provides automated OCR, AI extraction, and deterministic validation checks as an
+          Vorzon Docs provides automated OCR, AI extraction, and deterministic validation checks as an
           operational aid. Final accounting and tax compliance decisions remain the responsibility
           of your authorized reviewers.
         </p>

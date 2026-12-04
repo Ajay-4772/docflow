@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-[var(--ink)]">1. Information We Collect</h2>
         <p>
-          Docflow collects account details (full name, work email, organization name), uploaded
+          Vorzon Docs collects account details (full name, work email, organization name), uploaded
           invoice documents (PDF, JPG, PNG), extracted invoice metadata, and security audit logs
           necessary to operate your workspace.
         </p>
