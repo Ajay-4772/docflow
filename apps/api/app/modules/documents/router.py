@@ -4,7 +4,7 @@ import uuid
 from datetime import date
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -18,6 +18,11 @@ from app.models.extraction import ExtractedField, ExtractionRun, LineItem
 from app.models.ocr import DocumentPage, OcrResult
 from app.models.validation import ValidationResult
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
+from app.modules.documents.email_ingest import (
+    EmailIngestRequest,
+    EmailIngestResponse,
+    ingest_email_attachments,
+)
 from app.modules.documents.retention import purge_expired_documents
 from app.modules.documents.schemas import (
     ConfirmUploadRequest,
@@ -100,6 +105,31 @@ def confirm_document_upload(
         malware_scanner=malware_scanner,
     )
     return DocumentOut.model_validate(doc)
+
+
+@router.post(
+    "/ingest/email",
+    response_model=EmailIngestResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit(scope="docs_email_ingest", limit=30, window_seconds=60))],
+)
+def post_email_ingest(
+    payload: EmailIngestRequest,
+    request: Request,
+    x_ingestion_token: str | None = Header(default=None, alias="X-Ingestion-Token"),
+    db: Session = Depends(get_db),
+    storage: StorageProvider = Depends(get_storage_provider),
+    malware_scanner: MalwareScanner = Depends(get_malware_scanner),
+) -> EmailIngestResponse:
+    """Ingest emailed invoice attachments for an organization via its ingestion token."""
+    return ingest_email_attachments(
+        db,
+        storage,
+        malware_scanner,
+        header_token=x_ingestion_token,
+        payload=payload,
+        request=request,
+    )
 
 
 @router.get("", response_model=DocumentListOut)

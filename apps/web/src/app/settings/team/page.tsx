@@ -21,21 +21,31 @@ type ApiKey = {
   raw_key?: string;
 };
 
+type IngestionSettings = {
+  enabled: boolean;
+  ingestion_email: string | null;
+  webhook_path: string;
+};
+
 export default function TeamSettingsPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
   const [keyName, setKeyName] = useState("");
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
+  const [ingestion, setIngestion] = useState<IngestionSettings | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function loadData() {
     try {
-      const [m, k] = await Promise.all([
+      const [m, k, ing] = await Promise.all([
         apiFetch<Member[]>("/api/v1/orgs/members"),
         apiFetch<ApiKey[]>("/api/v1/api-keys").catch(() => []),
+        apiFetch<IngestionSettings>("/api/v1/orgs/current/ingestion").catch(() => null),
       ]);
       setMembers(m);
       setApiKeys(k);
+      setIngestion(ing);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load team data");
     }
@@ -195,6 +205,86 @@ export default function TeamSettingsPage() {
           </table>
         </div>
       </section>
+
+      {ingestion && (
+        <section className="rounded-lg border border-gray-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-800">
+                Email-to-Inbox Ingestion
+              </h2>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Forward supplier invoice PDFs/images to your dedicated inbox address to auto-queue OCR &amp; extraction.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                setError(null);
+                try {
+                  const res = await apiFetch<IngestionSettings>(
+                    "/api/v1/orgs/current/ingestion/toggle",
+                    {
+                      method: "POST",
+                      body: JSON.stringify({ enabled: !ingestion.enabled }),
+                    },
+                  );
+                  setIngestion(res);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Failed to update ingestion");
+                }
+              }}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                ingestion.enabled
+                  ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                  : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {ingestion.enabled ? "Enabled (Disable)" : "Disabled (Enable)"}
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              readOnly
+              value={ingestion.ingestion_email ?? "Not generated yet"}
+              className="flex-1 rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 font-mono text-xs text-gray-800"
+            />
+            {ingestion.ingestion_email && (
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard.writeText(ingestion.ingestion_email!);
+                  setCopiedEmail(true);
+                  setTimeout(() => setCopiedEmail(false), 1500);
+                }}
+                className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                {copiedEmail ? "Copied!" : "Copy Address"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                setError(null);
+                try {
+                  const res = await apiFetch<IngestionSettings>(
+                    "/api/v1/orgs/current/ingestion/rotate",
+                    { method: "POST" },
+                  );
+                  setIngestion(res);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Failed to rotate token");
+                }
+              }}
+              className="rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800"
+            >
+              {ingestion.ingestion_email ? "Rotate Address" : "Generate Address"}
+            </button>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

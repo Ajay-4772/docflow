@@ -54,6 +54,8 @@ class Organization(Base):
         Numeric(10, 4), nullable=False, default=Decimal("10.0000")
     )
     llm_kill_switch: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    ingestion_token: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
+    ingestion_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow

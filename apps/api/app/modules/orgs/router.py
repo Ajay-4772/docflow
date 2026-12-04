@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.modules.auth.deps import ActorContext, get_current_actor, require_roles
 from app.modules.orgs.schemas import (
+    IngestionSettingsOut,
+    IngestionToggleRequest,
     InvitationAcceptRequest,
     InvitationCreatedOut,
     InvitationCreateRequest,
@@ -20,9 +22,12 @@ from app.modules.orgs.schemas import (
 from app.modules.orgs.service import (
     accept_invitation,
     create_invitation,
+    get_ingestion_settings,
     get_org_or_404,
     list_invitations,
     list_org_members,
+    rotate_ingestion_token,
+    toggle_ingestion_enabled,
     update_member_role,
     update_org_settings,
 )
@@ -88,6 +93,52 @@ def patch_member_role(
         request=request,
     )
     return {"user_id": str(membership.user_id), "role": membership.role}
+
+
+@router.get("/current/ingestion", response_model=IngestionSettingsOut)
+def get_current_org_ingestion(
+    actor: ActorContext = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> IngestionSettingsOut:
+    """Return email-to-inbox ingestion settings (owner/admin only)."""
+    enabled, email_addr = get_ingestion_settings(db, organization_id=actor.organization_id)
+    return IngestionSettingsOut(enabled=enabled, ingestion_email=email_addr)
+
+
+@router.post("/current/ingestion/rotate", response_model=IngestionSettingsOut)
+def post_rotate_ingestion_token(
+    request: Request,
+    actor: ActorContext = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> IngestionSettingsOut:
+    """Rotate the organization's email ingestion token (owner/admin only)."""
+    assert actor.user_id is not None
+    enabled, email_addr = rotate_ingestion_token(
+        db,
+        organization_id=actor.organization_id,
+        actor_user_id=actor.user_id,
+        request=request,
+    )
+    return IngestionSettingsOut(enabled=enabled, ingestion_email=email_addr)
+
+
+@router.post("/current/ingestion/toggle", response_model=IngestionSettingsOut)
+def post_toggle_ingestion(
+    payload: IngestionToggleRequest,
+    request: Request,
+    actor: ActorContext = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> IngestionSettingsOut:
+    """Enable or disable email-to-inbox ingestion (owner/admin only)."""
+    assert actor.user_id is not None
+    enabled, email_addr = toggle_ingestion_enabled(
+        db,
+        organization_id=actor.organization_id,
+        actor_user_id=actor.user_id,
+        enabled=payload.enabled,
+        request=request,
+    )
+    return IngestionSettingsOut(enabled=enabled, ingestion_email=email_addr)
 
 
 @router.post(

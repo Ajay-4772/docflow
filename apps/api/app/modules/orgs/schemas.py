@@ -87,3 +87,20 @@ class InvitationAcceptRequest(BaseModel):
     token: str = Field(min_length=16)
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     password: str | None = Field(default=None, min_length=10, max_length=128)
+
+
+class IngestionToggleRequest(BaseModel):
+    """Enable or disable email-to-inbox ingestion."""
+
+    enabled: bool
+
+
+class IngestionSettingsOut(BaseModel):
+    """Per-organization email ingestion configuration."""
+
+    enabled: bool
+    ingestion_email: str | None = None
+    webhook_path: str = "/api/v1/documents/ingest/email"
+
+
+

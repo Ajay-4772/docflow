@@ -1,5 +1,6 @@
 """Organization, membership, and invitation business logic."""
 
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -255,3 +256,67 @@ def accept_invitation(
     )
     db.commit()
     return user, org, membership
+
+
+def _format_ingestion_email(token: str | None) -> str | None:
+    if not token:
+        return None
+    return f"invoices+{token}@ingest.vorzondocs.in"
+
+
+def get_ingestion_settings(db: Session, *, organization_id: uuid.UUID) -> tuple[bool, str | None]:
+    """Return (enabled, ingestion_email) for an organization."""
+    org = get_org_or_404(db, organization_id)
+    return org.ingestion_enabled, _format_ingestion_email(org.ingestion_token)
+
+
+def rotate_ingestion_token(
+    db: Session,
+    *,
+    organization_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
+    request: Request | None = None,
+) -> tuple[bool, str]:
+    """Generate a new per-org ingestion token, enable ingestion, and log audit event."""
+    org = get_org_or_404(db, organization_id)
+    token = secrets.token_urlsafe(24)
+    org.ingestion_token = token
+    org.ingestion_enabled = True
+    record_audit_event(
+        db,
+        event_type="org.ingestion_token_rotated",
+        organization_id=organization_id,
+        actor_user_id=actor_user_id,
+        resource_type="organization",
+        resource_id=organization_id,
+        request=request,
+    )
+    db.commit()
+    email_addr = _format_ingestion_email(token)
+    assert email_addr is not None
+    return True, email_addr
+
+
+def toggle_ingestion_enabled(
+    db: Session,
+    *,
+    organization_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
+    enabled: bool,
+    request: Request | None = None,
+) -> tuple[bool, str | None]:
+    """Enable or disable email-to-inbox ingestion for an organization."""
+    org = get_org_or_404(db, organization_id)
+    org.ingestion_enabled = enabled
+    record_audit_event(
+        db,
+        event_type="org.ingestion_toggled",
+        organization_id=organization_id,
+        actor_user_id=actor_user_id,
+        resource_type="organization",
+        resource_id=organization_id,
+        request=request,
+        metadata={"enabled": enabled},
+    )
+    db.commit()
+    return org.ingestion_enabled, _format_ingestion_email(org.ingestion_token)
