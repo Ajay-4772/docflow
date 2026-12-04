@@ -21,6 +21,7 @@ from app.modules.extraction.provider import (
     ExtractionProviderError,
     ExtractionStrategy,
 )
+from app.modules.reviews.vendor_memory import load_vendor_memory_map
 
 logger = logging.getLogger(__name__)
 
@@ -188,9 +189,24 @@ def run_extraction_pipeline(
     }
     method_label = "embedded_text" if doc.is_digital_pdf else strategy.value
 
+    vendor_memories = load_vendor_memory_map(
+        db,
+        organization_id=organization_id,
+        vendor_gstin=output.data.vendor_gstin,
+        vendor_name=output.data.vendor_name,
+    )
+    applied_memory_fields: list[str] = []
+    effective_values: dict[str, str | None] = {}
+
     for field_name in HEADER_FIELDS:
         raw_val = getattr(output.data, field_name)
         str_val = str(raw_val) if raw_val is not None else None
+        mem = vendor_memories.get(field_name)
+        if mem is not None:
+            str_val = mem.learned_value
+            mem.applied_count += 1
+            applied_memory_fields.append(field_name)
+        effective_values[field_name] = str_val
         ev = match_evidence(str_val, candidates)
         db.add(
             ExtractedField(
@@ -243,16 +259,17 @@ def run_extraction_pipeline(
             )
         )
 
-    # Update canonical summary fields on Document
-    doc.vendor_name = output.data.vendor_name
-    doc.vendor_gstin = output.data.vendor_gstin[:15] if output.data.vendor_gstin else None
-    doc.invoice_number = output.data.invoice_number
-    doc.invoice_date = _safe_date(output.data.invoice_date)
-    doc.due_date = _safe_date(output.data.due_date)
-    doc.currency = (output.data.currency or "INR")[:3].upper()
-    doc.subtotal_amount = _safe_decimal(output.data.subtotal_amount)
-    doc.tax_amount = _safe_decimal(output.data.tax_amount)
-    doc.total_amount = _safe_decimal(output.data.total_amount)
+    # Update canonical summary fields on Document (incorporating learned vendor memory)
+    doc.vendor_name = effective_values.get("vendor_name")
+    gstin_val = effective_values.get("vendor_gstin")
+    doc.vendor_gstin = gstin_val[:15] if gstin_val else None
+    doc.invoice_number = effective_values.get("invoice_number")
+    doc.invoice_date = _safe_date(effective_values.get("invoice_date"))
+    doc.due_date = _safe_date(effective_values.get("due_date"))
+    doc.currency = (effective_values.get("currency") or "INR")[:3].upper()
+    doc.subtotal_amount = _safe_decimal(effective_values.get("subtotal_amount"))
+    doc.tax_amount = _safe_decimal(effective_values.get("tax_amount"))
+    doc.total_amount = _safe_decimal(effective_values.get("total_amount"))
     doc.status = DocumentStatus.EXTRACTION_COMPLETED.value
 
     record_audit_event(
@@ -267,6 +284,7 @@ def run_extraction_pipeline(
             "model": output.model,
             "cost_usd": str(output.cost_usd),
             "latency_ms": output.latency_ms,
+            "vendor_memory_applied": applied_memory_fields,
         },
     )
     db.commit()

@@ -142,3 +142,24 @@ class ApprovalWorkflowOut(BaseModel):
     document_status: str
     steps: list[ApprovalStepOut]
     current_step_order: int | None
+
+
+class VendorMemoryOut(BaseModel):
+    """Serialized learned vendor field default."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    vendor_key: str
+    vendor_label: str
+    field_name: str
+    learned_value: str
+    hit_count: int
+    applied_count: int
+    updated_at: datetime
+
+
+class VendorMemoryListOut(BaseModel):
+    """List of learned vendor memory rules for the active organization."""
+
+    items: list[VendorMemoryOut]

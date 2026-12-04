@@ -152,3 +152,35 @@ class ApprovalStep(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )
+
+
+class VendorMemory(Base):
+    """Per-organization learned field defaults per vendor (GSTIN or normalized name)."""
+
+    __tablename__ = "vendor_memories"
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id", "vendor_key", "field_name", name="uq_vendor_memories_org_key_field"
+        ),
+        Index("idx_vendor_memories_org_key", "organization_id", "vendor_key"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    vendor_key: Mapped[str] = mapped_column(Text, nullable=False)
+    vendor_label: Mapped[str] = mapped_column(Text, nullable=False)
+    field_name: Mapped[str] = mapped_column(Text, nullable=False)
+    learned_value: Mapped[str] = mapped_column(Text, nullable=False)
+    hit_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    applied_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_learned_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )

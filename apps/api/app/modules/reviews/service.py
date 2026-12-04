@@ -29,6 +29,7 @@ from app.modules.reviews.schemas import (
     ReviewDecisionRequest,
     SaveCorrectionsRequest,
 )
+from app.modules.reviews.vendor_memory import learn_vendor_corrections
 from app.modules.validation.pipeline import run_validation_pipeline
 
 
@@ -118,6 +119,7 @@ def save_field_corrections(
     db.flush()
 
     edited_names: list[str] = []
+    learned_pairs: list[tuple[str, str | None]] = []
     for corr in payload.corrections:
         ef = field_by_name.get(corr.field_name)
         orig_val = ef.field_value if ef else None
@@ -143,6 +145,16 @@ def save_field_corrections(
             ef.human_status = "CORRECTED"
         _sync_canonical_document_field(doc, corr.field_name, corr.corrected_value)
         edited_names.append(corr.field_name)
+        learned_pairs.append((corr.field_name, corr.corrected_value))
+
+    learned_fields = learn_vendor_corrections(
+        db,
+        organization_id=actor.organization_id,
+        user_id=actor.user_id,
+        vendor_gstin=doc.vendor_gstin,
+        vendor_name=doc.vendor_name,
+        corrections=learned_pairs,
+    )
 
     record_audit_event(
         db,
@@ -152,7 +164,7 @@ def save_field_corrections(
         resource_type="document",
         resource_id=doc.id,
         request=request,
-        metadata={"edited_fields": edited_names},
+        metadata={"edited_fields": edited_names, "learned_vendor_fields": learned_fields},
     )
     db.commit()
 

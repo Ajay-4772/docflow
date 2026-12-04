@@ -52,6 +52,8 @@ from app.modules.documents.service import (
     remove_document_tag,
 )
 from app.modules.ocr.pipeline import queue_document_processing
+from app.modules.reviews.schemas import VendorMemoryListOut, VendorMemoryOut
+from app.modules.reviews.vendor_memory import delete_vendor_memory, list_vendor_memories
 from app.modules.validation.pipeline import run_validation_pipeline
 from app.workers.celery_app import process_document_task
 
@@ -149,6 +151,27 @@ def get_all_org_tags(
 ) -> OrgTagsOut:
     """Return distinct tags used across the active organization."""
     return OrgTagsOut(tags=list_org_tags(db, organization_id=actor.organization_id))
+
+
+@router.get("/vendor-memory", response_model=VendorMemoryListOut)
+def get_vendor_memory(
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> VendorMemoryListOut:
+    """List learned vendor correction defaults for the active organization."""
+    rows = list_vendor_memories(db, organization_id=actor.organization_id)
+    return VendorMemoryListOut(items=[VendorMemoryOut.model_validate(r) for r in rows])
+
+
+@router.delete("/vendor-memory/{memory_id}", status_code=204)
+def remove_vendor_memory(
+    memory_id: uuid.UUID,
+    request: Request,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer")),
+    db: Session = Depends(get_db),
+) -> None:
+    """Delete a learned vendor correction rule."""
+    delete_vendor_memory(db, memory_id=memory_id, actor=actor, request=request)
 
 
 class DocumentStatsOut(BaseModel):
