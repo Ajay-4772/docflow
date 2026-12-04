@@ -268,7 +268,15 @@ export default function HomePage() {
               Invoice intelligence for modern finance teams.
             </span>
           </div>
-          <span className="text-xs text-[var(--ink-muted)]">&copy; 2026 Docflow</span>
+          <div className="flex items-center gap-5 text-xs text-[var(--ink-muted)]">
+            <Link href="/privacy" className="hover:text-[var(--ink)] hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--ink)] hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <span>&copy; 2026 Docflow</span>
+          </div>
         </div>
       </footer>
     </div>

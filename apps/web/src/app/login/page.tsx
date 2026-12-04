@@ -40,7 +40,9 @@ export default function LoginPage() {
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="surface-card p-8 shadow-sm"
       >
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)]">Sign in</h1>
+        <h1 className="text-center text-xl font-semibold tracking-tight text-[var(--ink)]">
+          Sign in
+        </h1>
 
         {error && (
           <div
