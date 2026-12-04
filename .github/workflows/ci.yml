@@ -92,6 +92,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build API image
-        run: docker build -f infra/docker/api.Dockerfile -t docflow-api:ci .
+        run: docker build -f infra/docker/api.Dockerfile -t vorzon-docs-api:ci .
       - name: Build Web image
-        run: docker build -f infra/docker/web.Dockerfile -t docflow-web:ci .
+        run: docker build -f infra/docker/web.Dockerfile -t vorzon-docs-web:ci .

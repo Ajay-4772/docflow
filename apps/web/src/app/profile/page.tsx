@@ -68,7 +68,7 @@ export default function ProfilePage() {
       // ignore if session already cleared
     }
     if (typeof window !== "undefined") {
-      window.sessionStorage.removeItem("docflow_csrf");
+      window.sessionStorage.removeItem("vorzon_docs_csrf");
     }
     router.push("/login");
   }

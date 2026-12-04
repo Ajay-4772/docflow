@@ -1,4 +1,4 @@
-title = "DocuFlow Gitleaks Configuration"
+title = "Vorzon Docs Gitleaks Configuration"
 
 [extend]
 useDefault = true
@@ -7,7 +7,7 @@ useDefault = true
 description = "Allow explicit local development placeholder credentials"
 regexes = [
   '''minioadmin(_change_me)?''',
-  '''docflow_dev_password_change_me''',
+  '''vorzon_docs_dev_password_change_me''',
 ]
 paths = [
   '''\.env\.example$''',

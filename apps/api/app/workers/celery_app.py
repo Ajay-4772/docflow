@@ -24,7 +24,7 @@ configure_logging(settings.log_level)
 init_sentry()
 
 celery_app = Celery(
-    "docflow_worker",
+    "vorzon_docs_worker",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
 )
@@ -41,14 +41,14 @@ celery_app.conf.update(
 )
 
 
-@celery_app.task(name="docflow.health.ping")  # type: ignore[misc]
+@celery_app.task(name="vorzon_docs.health.ping")  # type: ignore[misc]
 def ping() -> str:
     """Health-check task for worker liveness verification."""
     return "pong"
 
 
 @celery_app.task(
-    name="docflow.documents.process",
+    name="vorzon_docs.documents.process",
     bind=True,
     autoretry_for=(OSError, ConnectionError, TimeoutError),
     retry_backoff=True,

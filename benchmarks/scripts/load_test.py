@@ -1,4 +1,4 @@
-"""Concurrent ASGI load-test harness for DocuFlow API endpoints."""
+"""Concurrent ASGI load-test harness for Vorzon Docs API endpoints."""
 
 import asyncio
 import logging

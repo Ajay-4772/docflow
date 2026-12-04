@@ -29,11 +29,11 @@ export async function downloadApiFile(path: string, filename: string): Promise<v
 
 function getCsrfToken(): string | null {
   if (typeof window === "undefined") return null;
-  const stored = window.sessionStorage.getItem("docflow_csrf");
+  const stored = window.sessionStorage.getItem("vorzon_docs_csrf");
   if (stored) return stored;
   const match = document.cookie
     .split("; ")
-    .find((row) => row.startsWith("docflow_csrf="));
+    .find((row) => row.startsWith("vorzon_docs_csrf="));
   return match ? decodeURIComponent(match.split("=")[1] ?? "") : null;
 }
 
@@ -83,7 +83,7 @@ export async function apiFetch<T>(
     typeof (data as { csrf_token?: unknown }).csrf_token === "string"
   ) {
     window.sessionStorage.setItem(
-      "docflow_csrf",
+      "vorzon_docs_csrf",
       (data as { csrf_token: string }).csrf_token,
     );
   }

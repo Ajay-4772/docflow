@@ -248,7 +248,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-medium text-[#111827]">
-                {adminEmail ?? "admin@docflow.in"}
+                {adminEmail ?? "admin@vorzondocs.in"}
               </p>
               <p className="truncate text-[11px] text-[#6b7280]">{adminRole}</p>
             </div>
@@ -327,7 +327,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </nav>
             <div className="pt-2 border-t border-[#e5e9e4] flex items-center justify-between">
               <span className="text-xs text-[#4b5563] truncate">
-                {adminEmail ?? "admin@docflow.in"}
+                {adminEmail ?? "admin@vorzondocs.in"}
               </span>
               <button
                 type="button"

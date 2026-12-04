@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Docflow Web E2E", () => {
+test.describe("Vorzon Docs Web E2E", () => {
   test("landing page renders Figma layout, video preview, and has no overflow", async ({
     page,
   }) => {
@@ -150,7 +150,7 @@ test.describe("Docflow Web E2E", () => {
 
     await page.goto("/signup");
     await page.fill("#signup-name", "Ajay M");
-    await page.fill("#signup-org", "Docflow Demo");
+    await page.fill("#signup-org", "Vorzon Docs Demo");
     await page.fill("#signup-email", "ajay@example.com");
     await page.fill("#signup-password", "StrongPassword!123");
     await page.getByRole("button", { name: "Create account" }).click();

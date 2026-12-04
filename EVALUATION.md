@@ -1,20 +1,20 @@
 # Evaluation & OCR/LLM Benchmark Plan
 
 ## 1. Objective
-Empirically select the default extraction strategy for DocuFlow by benchmarking three swappable pipelines on a labelled evaluation set of Indian GST invoices, and publish reproducible accuracy, latency, and cost metrics.
+Empirically select the default extraction strategy for Vorzon Docs by benchmarking three swappable pipelines on a labelled evaluation set of Indian GST invoices, and publish reproducible accuracy, latency, and cost metrics.
 
 ## 2. Strategies Compared
 | Strategy ID | Pipeline | How Evidence Boxes Are Obtained |
 |---|---|---|
-| **(a) `ocr_llm`** | PyMuPDF + PaddleOCR → Text-only LLM | Direct match to PaddleOCR block bounding boxes |
-| **(b) `vision_llm`** | PyMuPDF page images → Vision LLM | LLM-predicted coordinates or post-hoc text match (if available) |
-| **(c) `hybrid`** | PyMuPDF + PaddleOCR + Page Image → Vision LLM for extraction, fuzzy/exact match against PaddleOCR blocks for evidence bounding boxes | PaddleOCR bounding boxes matched to extracted field values |
+| **(a) `ocr_llm`** | PyMuPDF + PaddleOCR â†’ Text-only LLM | Direct match to PaddleOCR block bounding boxes |
+| **(b) `vision_llm`** | PyMuPDF page images â†’ Vision LLM | LLM-predicted coordinates or post-hoc text match (if available) |
+| **(c) `hybrid`** | PyMuPDF + PaddleOCR + Page Image â†’ Vision LLM for extraction, fuzzy/exact match against PaddleOCR blocks for evidence bounding boxes | PaddleOCR bounding boxes matched to extracted field values |
 
-## 3. Sample Size & Composition (30–50 Labelled Invoices)
-Target dataset: **40–50 anonymized real-world Indian B2B/B2C GST invoices** stored in `benchmarks/fixtures/`:
+## 3. Sample Size & Composition (30â€“50 Labelled Invoices)
+Target dataset: **40â€“50 anonymized real-world Indian B2B/B2C GST invoices** stored in `benchmarks/fixtures/`:
 - **15 Digital PDFs** (e-invoices with IRN/QR, Tally/Zoho/ERP-generated PDFs, multi-page invoices).
 - **15 Scanned PDFs** (300 DPI and 150 DPI scans, stamps/signatures overlapping totals, skewed scans).
-- **10 Mobile Photos** (JPG/PNG, varied lighting, rotated 90°/180°, perspective distortion).
+- **10 Mobile Photos** (JPG/PNG, varied lighting, rotated 90Â°/180Â°, perspective distortion).
 - **5 Adversarial / Edge Cases** (corrupted PDF, duplicate invoice, prompt-injection text embedded in line item description, zero-tax / exempt HSN, interstate IGST vs. intrastate CGST+SGST).
 
 ## 4. Labelling Format
@@ -69,9 +69,9 @@ Each fixture `<doc_id>.pdf` (or `.jpg`/`.png`) is paired with `<doc_id>.ground_t
 6. **Latency (seconds)**: End-to-end p50 and p95 processing time (preprocess + OCR + LLM + validation).
 
 ## 6. Decision Criteria (Phase 5)
-The benchmark runner ([run_benchmark.py](file:///c:/Users/ajaya/Desktop/docflow/benchmarks/scripts/run_benchmark.py)) and 35-invoice fixture generator ([generate_fixtures.py](file:///c:/Users/ajaya/Desktop/docflow/benchmarks/scripts/generate_fixtures.py)) are implemented.
+The benchmark runner ([run_benchmark.py](file:///c:/Users/ajaya/Desktop/vorzon-docs/benchmarks/scripts/run_benchmark.py)) and 35-invoice fixture generator ([generate_fixtures.py](file:///c:/Users/ajaya/Desktop/vorzon-docs/benchmarks/scripts/generate_fixtures.py)) are implemented.
 
-### Initial Pilot Benchmark (3 Digital Invoices × 3 Strategies, Live `gemini-2.5-flash`)
+### Initial Pilot Benchmark (3 Digital Invoices Ã— 3 Strategies, Live `gemini-2.5-flash`)
 | Strategy | Field Accuracy | Evidence Box Hit Rate | Mean Cost / Doc (USD) | p50 Latency |
 |---|---|---|---|---|
 | `ocr_llm` | 100.0% | 100.0% | \$0.000400 | 2.401s |
@@ -91,9 +91,9 @@ Executed against the FastAPI ASGI app (`200` requests per endpoint at concurrenc
 | `GET /api/v1/usage/summary` | 200 | 20 | 0 | 78.8 | 232.70 ms | 325.08 ms | 357.00 ms |
 
 ## 8. System Design & Production Engineering Readiness Matrix
-Mapping key backend engineering & distributed-system controls to DocuFlow's current implementation:
+Mapping key backend engineering & distributed-system controls to Vorzon Docs's current implementation:
 
-| Area | Status in DocuFlow | Implementation Reference |
+| Area | Status in Vorzon Docs | Implementation Reference |
 |---|---|---|
 | **Rate Limiting** | Implemented | Fixed-window Redis limiter (`app/core/rate_limit.py`) on `/signup`, `/login`, `/presign`, `/{id}/process` |
 | **Caching & Session Store** | Implemented | Redis-backed session tokens & rate-limit counters (`app/core/security.py`, Upstash Redis in staging) |
@@ -106,5 +106,5 @@ Mapping key backend engineering & distributed-system controls to DocuFlow's curr
 | **Multi-Tenant Isolation (RLS)** | Implemented | PostgreSQL `FORCE ROW LEVEL SECURITY` + `app_user` unprivileged runtime role + `organization_id` query scoping |
 | **Auditability & Immutability** | Implemented | Append-only `audit_events` and `field_corrections` with PostgreSQL immutability triggers |
 | **Security & Malware Defense** | Implemented | Magic-byte checks, `SignatureMalwareScanner` (EICAR + active PDF scripts), prompt-injection tag sanitization, retention purge |
-| **Observability** | Implemented | Structured JSON logging with `request_id` (`app/core/logging.py`), Sentry (`docflow-api`, `docflow-web`), `/api/v1/health` & `/api/v1/ready` |
+| **Observability** | Implemented | Structured JSON logging with `request_id` (`app/core/logging.py`), Sentry (`vorzon-docs-api`, `vorzondocs-web`), `/api/v1/health` & `/api/v1/ready` |
 | **Deferred Scale Patterns** | Not needed at current scale | Multi-region sharding, Kubernetes, read replicas, Kafka/PubSub (can be introduced cleanly behind existing service boundaries if throughput demands) |

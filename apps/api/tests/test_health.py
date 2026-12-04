@@ -15,7 +15,7 @@ def test_health_endpoint_returns_ok_and_security_headers() -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"
-    assert body["service"] == "docflow"
+    assert body["service"] == "vorzon-docs"
     assert "X-Request-ID" in res.headers
     assert res.headers["X-Content-Type-Options"] == "nosniff"
     assert res.headers["X-Frame-Options"] == "DENY"

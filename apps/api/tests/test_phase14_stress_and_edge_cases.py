@@ -64,7 +64,7 @@ def stress_env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Generator[tuple[TestClient, sessionmaker[Session], _FakeStorage], None, None]:
     monkeypatch.setenv("APP_ENV", "local")
-    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@docflow.test")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@vorzondocs.test")
     monkeypatch.setenv("SUPER_ADMIN_PASSWORD", "SuperSecretAdmin!99")
     monkeypatch.setenv("SUPER_ADMIN_SECRET", "test-signing-secret-xyz")
     get_settings.cache_clear()
@@ -319,7 +319,7 @@ def test_admin_search_injection_resistance_and_100_doc_selective_clear(
     assert (
         client.post(
             "/api/v1/admin/login",
-            json={"email": "super@docflow.test", "password": "SuperSecretAdmin!99"},
+            json={"email": "super@vorzondocs.test", "password": "SuperSecretAdmin!99"},
         ).status_code
         == 200
     )

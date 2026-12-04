@@ -342,7 +342,7 @@ def build_tally_xml_export(
     if doc.vendor_gstin:
         ET.SubElement(voucher, "PARTYGSTIN").text = doc.vendor_gstin
     ET.SubElement(voucher, "NARRATION").text = (
-        f"Docflow export for {doc.original_filename} ({doc.status})"
+        f"Vorzon Docs export for {doc.original_filename} ({doc.status})"
     )
 
     def _add_ledger_entry(ledger_name: str, amount: Decimal, is_deemed_positive: bool) -> None:

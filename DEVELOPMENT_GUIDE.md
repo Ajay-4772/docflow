@@ -8,7 +8,7 @@
 
 ## Monorepo Structure
 ```text
-docflow/
+vorzon-docs/
 ├── apps/
 │   ├── web/         # Next.js 15 App Router + TypeScript + Tailwind CSS
 │   └── api/         # FastAPI modular monolith + Celery workers + Alembic

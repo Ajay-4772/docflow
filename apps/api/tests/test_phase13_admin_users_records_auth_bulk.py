@@ -63,7 +63,7 @@ def test_env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Generator[tuple[TestClient, sessionmaker[Session], _FakeStorage], None, None]:
     monkeypatch.setenv("APP_ENV", "local")
-    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@docflow.test")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@vorzondocs.test")
     monkeypatch.setenv("SUPER_ADMIN_PASSWORD", "SuperSecretAdmin!99")
     monkeypatch.setenv("SUPER_ADMIN_SECRET", "test-signing-secret-xyz")
     get_settings.cache_clear()
@@ -101,7 +101,7 @@ def test_env(
 def _login_super_admin(client: TestClient) -> None:
     res = client.post(
         "/api/v1/admin/login",
-        json={"email": "super@docflow.test", "password": "SuperSecretAdmin!99"},
+        json={"email": "super@vorzondocs.test", "password": "SuperSecretAdmin!99"},
     )
     assert res.status_code == 200
 

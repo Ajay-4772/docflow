@@ -1,8 +1,8 @@
-# DocuFlow — GST-Aware Invoice Intelligence Platform
+# Vorzon Docs — GST-Aware Invoice Intelligence Platform
 
 > **AI extracts. Deterministic code validates. Humans approve only what is uncertain.**
 
-DocuFlow turns invoices (digital PDF, scanned PDF, JPG, PNG, photos) into validated, auditable, accounting-ready data for Indian small and mid-sized businesses and their accountants.
+Vorzon Docs turns invoices (digital PDF, scanned PDF, JPG, PNG, photos) into validated, auditable, accounting-ready data for Indian small and mid-sized businesses and their accountants.
 
 ## Core Capabilities
 - **GST-Aware Validation**: GSTIN format & checksum, state code vs. place of supply, CGST+SGST vs. IGST exclusivity, tax rate plausibility, HSN/SAC format, e-invoice IRN/QR reading.

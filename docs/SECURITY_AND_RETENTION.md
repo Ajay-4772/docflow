@@ -17,14 +17,14 @@
 ## 4. Backup & Restore Drill (PostgreSQL / Neon)
 ### Logical Backup (`pg_dump`)
 ```bash
-pg_dump "$DATABASE_URL" --format=custom --no-owner --no-privileges -f docflow_backup_$(date +%Y%m%d).dump
+pg_dump "$DATABASE_URL" --format=custom --no-owner --no-privileges -f vorzon_docs_backup_$(date +%Y%m%d).dump
 ```
 
 ### Restore & Verification (`pg_restore`)
 ```bash
-createdb docflow_restore_verify
-pg_restore --dbname="postgresql://.../docflow_restore_verify" --no-owner --no-privileges docflow_backup_YYYYMMDD.dump
-psql "postgresql://.../docflow_restore_verify" -c "SELECT count(*) FROM organizations; SELECT count(*) FROM documents; SELECT count(*) FROM audit_events;"
+createdb vorzon_docs_restore_verify
+pg_restore --dbname="postgresql://.../vorzon_docs_restore_verify" --no-owner --no-privileges vorzon_docs_backup_YYYYMMDD.dump
+psql "postgresql://.../vorzon_docs_restore_verify" -c "SELECT count(*) FROM organizations; SELECT count(*) FROM documents; SELECT count(*) FROM audit_events;"
 ```
 
 ### Neon Point-in-Time Recovery (PITR)

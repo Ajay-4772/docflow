@@ -50,7 +50,7 @@ class _AllowAllLimiter:
 def admin_env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Generator[tuple[TestClient, sessionmaker[Session]], None, None]:
-    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@docflow.test")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "super@vorzondocs.test")
     monkeypatch.setenv("SUPER_ADMIN_PASSWORD", "SuperSecretAdmin!99")
     monkeypatch.setenv("SUPER_ADMIN_SECRET", "test-signing-secret-xyz")
     get_settings.cache_clear()
@@ -114,14 +114,14 @@ def test_super_admin_login_monitor_and_manage_orgs(
     # 3. Wrong super admin password rejected
     bad_admin = client.post(
         "/api/v1/admin/login",
-        json={"email": "super@docflow.test", "password": "wrong"},
+        json={"email": "super@vorzondocs.test", "password": "wrong"},
     )
     assert bad_admin.status_code == 401
 
     # 4. Valid super admin login
     good_admin = client.post(
         "/api/v1/admin/login",
-        json={"email": "super@docflow.test", "password": "SuperSecretAdmin!99"},
+        json={"email": "super@vorzondocs.test", "password": "SuperSecretAdmin!99"},
     )
     assert good_admin.status_code == 200
     assert good_admin.json()["role"] == "super_admin"

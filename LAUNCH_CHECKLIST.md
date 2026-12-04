@@ -1,4 +1,4 @@
-# DocuFlow Production Launch Checklist
+# Vorzon Docs Production Launch Checklist
 
 ## 1. Automated Verification Gates (Passed)
 - [x] **Backend Lint & Static Types**: `ruff check .` (0 errors) and `mypy app` (`Success: no issues found in 58 source files`).
@@ -13,5 +13,5 @@
 - [ ] **Runtime Role Verification**: Confirm `DATABASE_URL` in production uses the unprivileged `app_user` role (not `neondb_owner` / superuser) so `FORCE ROW LEVEL SECURITY` is enforced at the DB layer.
 - [ ] **CORS & Cookie Origins**: Verify `CORS_ORIGINS` matches exact production Vercel domain(s) and `APP_ENV=production` disables `/docs` & `/redoc`.
 - [ ] **Kill Switch & Spend Caps**: Verify `GLOBAL_LLM_KILL_SWITCH=false` and per-org `llm_monthly_spend_cap_usd` / `monthly_page_quota` defaults.
-- [ ] **Observability & Alerts**: Confirm Sentry DSN (`docflow-api`, `docflow-web`) and Railway/Vercel deploy health alerts are active.
+- [ ] **Observability & Alerts**: Confirm Sentry DSN (`vorzon-docs-api`, `vorzondocs-web`) and Railway/Vercel deploy health alerts are active.
 - [ ] **Backup & Restore Drill**: Confirm Neon PITR retention window and schedule periodic `pg_dump` / `pg_restore` verification (`docs/SECURITY_AND_RETENTION.md`).

@@ -103,7 +103,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* See Docflow in action */}
+      {/* See Vorzon Docs in action */}
       <section id="preview" className="bg-[var(--bg-soft)] px-6 py-20">
         <div className="mx-auto max-w-5xl space-y-10">
           <div className="mx-auto max-w-2xl text-center">

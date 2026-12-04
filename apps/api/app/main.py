@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for Docflow."""
+"""FastAPI application entrypoint for Vorzon Docs."""
 
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware

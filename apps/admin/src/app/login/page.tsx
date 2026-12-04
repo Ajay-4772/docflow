@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@docflow.in"
+              placeholder="admin@vorzondocs.in"
               className="mt-1.5 w-full rounded-lg border border-[#d9dfd8] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#9ca3af] outline-none transition focus:border-[#145334] focus:ring-2 focus:ring-[#145334]/15"
             />
           </div>

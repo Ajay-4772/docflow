@@ -53,13 +53,13 @@ export default function ExportsPage() {
     setDownloading(true);
     try {
       if (selectedFormat === "csv" && !selectedDocId) {
-        await downloadApiFile("/api/v1/exports/batch.csv?status=APPROVED", "docflow-approved.csv");
+        await downloadApiFile("/api/v1/exports/batch.csv?status=APPROVED", "vorzon-docs-approved.csv");
         return;
       }
       if (selectedFormat === "csv") {
         await downloadApiFile(
           "/api/v1/exports/batch.csv?status=APPROVED",
-          "docflow-approved-invoices.csv",
+          "vorzon-docs-approved-invoices.csv",
         );
         return;
       }
@@ -163,7 +163,7 @@ export default function ExportsPage() {
               ) : (
                 approvedDocs.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.vendor_name ?? d.original_filename} — {d.invoice_number ?? d.id.slice(0, 8)}
+                    {d.vendor_name ?? d.original_filename} â€” {d.invoice_number ?? d.id.slice(0, 8)}
                   </option>
                 ))
               )}

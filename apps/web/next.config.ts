@@ -7,6 +7,6 @@ const nextConfig: NextConfig = {
 
 export default withSentryConfig(nextConfig, {
   org: "vorzon",
-  project: "docflow-web",
+  project: "vorzondocs-web",
   silent: !process.env.CI,
 });

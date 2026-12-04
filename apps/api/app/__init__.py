@@ -1,1 +1,1 @@
-"""Docflow backend package."""
+"""Vorzon Docs backend package."""

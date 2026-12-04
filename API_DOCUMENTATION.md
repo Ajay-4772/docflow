@@ -3,7 +3,7 @@
 ## Conventions
 - **Base URL**: `/api/v1`
 - **Authentication**:
-  - Browser sessions: `httpOnly`, `SameSite=Lax` (`Secure` in non-local envs) session cookie (`docflow_session`) + `X-CSRF-Token` header on state-changing requests.
+  - Browser sessions: `httpOnly`, `SameSite=Lax` (`Secure` in non-local envs) session cookie (`vorzon_docs_session`) + `X-CSRF-Token` header on state-changing requests.
   - Programmatic access: `Authorization: Bearer df_live_<token>` (org-scoped API key, SHA-256 hashed at rest).
 - **Tenancy**: All endpoints resolve `organization_id` and bind PostgreSQL RLS context (`app.current_org_id`).
 - **Timestamps**: ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`).

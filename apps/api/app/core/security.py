@@ -20,8 +20,8 @@ _password_hasher = PasswordHasher(
     parallelism=2,
 )
 
-SESSION_COOKIE_NAME = "docflow_session"
-CSRF_COOKIE_NAME = "docflow_csrf"
+SESSION_COOKIE_NAME = "vorzon_docs_session"
+CSRF_COOKIE_NAME = "vorzon_docs_csrf"
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7  # 7 days
 API_KEY_PREFIX = "df_live_"
 

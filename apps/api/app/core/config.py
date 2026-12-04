@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     )
 
     app_env: str = "local"
-    app_name: str = "docflow"
+    app_name: str = "vorzon-docs"
     log_level: str = "INFO"
 
     api_host: str = "0.0.0.0"
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
 
     database_url: str = (
-        "postgresql+psycopg://docflow_owner:docflow_dev_password_change_me@localhost:5432/docflow"
+        "postgresql+psycopg://vorzon_docs_owner:vorzon_docs_dev_password_change_me@localhost:5432/vorzon_docs"
     )
 
     @field_validator("database_url", mode="before")
@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     s3_public_endpoint_url: str = "http://localhost:9000"
     s3_access_key_id: str = "minioadmin"
     s3_secret_access_key: str = "minioadmin_change_me"
-    s3_bucket_name: str = "docflow-private"
+    s3_bucket_name: str = "vorzon-docs-private"
     s3_region: str = "us-east-1"
     s3_use_ssl: bool = False
 
@@ -60,18 +60,18 @@ class Settings(BaseSettings):
 
     sentry_dsn: str = ""
 
-    super_admin_email: str = "admin@docflow.local"
+    super_admin_email: str = "admin@vorzondocs.local"
     super_admin_password: str = ""
     super_admin_secret: str = "dev-super-admin-secret-change-in-production"
 
     web_app_url: str = "http://localhost:3000"
     resend_api_key: str = ""
-    resend_from_email: str = "Docflow <onboarding@resend.dev>"
+    resend_from_email: str = "Vorzon Docs <onboarding@resend.dev>"
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    smtp_from_email: str = "noreply@docflow.in"
+    smtp_from_email: str = "noreply@vorzondocs.in"
 
     @property
     def cors_origin_list(self) -> list[str]:

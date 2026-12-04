@@ -167,7 +167,7 @@ def _send_reset_email(recipient_email: str, reset_url: str) -> bool:
                 json={
                     "from": settings.resend_from_email,
                     "to": [recipient_email],
-                    "subject": "Reset your Docflow password",
+                    "subject": "Reset your Vorzon Docs password",
                     "text": body_text,
                 },
                 timeout=10.0,

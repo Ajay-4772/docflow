@@ -31,7 +31,7 @@ from app.modules.quota.service import current_billing_month
 
 router = APIRouter(prefix="/api/v1/admin", tags=["super-admin"])
 
-ADMIN_COOKIE_NAME = "docflow_admin_session"
+ADMIN_COOKIE_NAME = "vorzon_docs_admin_session"
 ADMIN_TTL_SECONDS = 60 * 60 * 8
 
 

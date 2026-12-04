@@ -14,4 +14,4 @@
 - Configurable per-org data retention policies and hard-delete workflows (cascading across S3 objects, OCR blocks, extracted fields, and logs while preserving anonymized audit integrity).
 - Privacy Policy and Terms of Service page templates included in `apps/web`.
 
-> **Note**: DocuFlow does **not** claim SOC 2, ISO 27001, or similar third-party certifications.
+> **Note**: Vorzon Docs does **not** claim SOC 2, ISO 27001, or similar third-party certifications.

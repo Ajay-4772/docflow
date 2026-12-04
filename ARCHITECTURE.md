@@ -1,7 +1,7 @@
-# DocuFlow Architecture
+# Vorzon Docs Architecture
 
 ## 1. System Overview & Core Principle
-DocuFlow is a multi-tenant, GST-aware invoice intelligence platform built as a **modular monolith** backend with a decoupled Next.js frontend and asynchronous Celery workers.
+Vorzon Docs is a multi-tenant, GST-aware invoice intelligence platform built as a **modular monolith** backend with a decoupled Next.js frontend and asynchronous Celery workers.
 
 > **Core Principle**: AI extracts. Deterministic code validates. Humans approve only what is uncertain.
 
@@ -110,19 +110,19 @@ sequenceDiagram
 
 ### Status State Machine
 Allowed transitions (enforced server-side; frontend can never set status directly):
-- `UPLOADED` → `QUEUED`
-- `QUEUED` → `PROCESSING` | `FAILED`
-- `PROCESSING` → `OCR_COMPLETED` | `FAILED`
-- `OCR_COMPLETED` → `EXTRACTION_COMPLETED` | `FAILED`
-- `EXTRACTION_COMPLETED` → `VALIDATING` | `FAILED`
-- `VALIDATING` → `NEEDS_REVIEW` | `APPROVED` | `FAILED`
-- `NEEDS_REVIEW` → `APPROVED` | `REJECTED`
-- `FAILED` → `QUEUED` (via explicit retry)
+- `UPLOADED` â†’ `QUEUED`
+- `QUEUED` â†’ `PROCESSING` | `FAILED`
+- `PROCESSING` â†’ `OCR_COMPLETED` | `FAILED`
+- `OCR_COMPLETED` â†’ `EXTRACTION_COMPLETED` | `FAILED`
+- `EXTRACTION_COMPLETED` â†’ `VALIDATING` | `FAILED`
+- `VALIDATING` â†’ `NEEDS_REVIEW` | `APPROVED` | `FAILED`
+- `NEEDS_REVIEW` â†’ `APPROVED` | `REJECTED`
+- `FAILED` â†’ `QUEUED` (via explicit retry)
 
 ---
 
 ## 4. Multi-Tenancy Model
-DocuFlow uses **Shared-Database, Shared-Schema with Dual-Layer Isolation**:
+Vorzon Docs uses **Shared-Database, Shared-Schema with Dual-Layer Isolation**:
 1. **Application Layer**: Every authenticated request or API key resolves `(user_id, organization_id, role)`. Service-layer repositories require `organization_id` on every query.
 2. **Database Layer (PostgreSQL RLS)**:
    - The API and Worker connect as an unprivileged role (`app_user`), never a superuser.
@@ -150,7 +150,7 @@ DocuFlow uses **Shared-Database, Shared-Schema with Dual-Layer Isolation**:
 |---|---|---|
 | **Multi-Tenancy & Roles** | Clerk Orgs/Auth0 Orgs cost extra at scale or lock role schemas to provider claims | Native `organizations`, `memberships`, `invitations`, and `api_keys` directly in PostgreSQL with RLS |
 | **Session & Security** | Managed JWTs; requires syncing webhooks to local `users`/`memberships` tables | `httpOnly`, `Secure`, `SameSite=Lax` cookies backed by Redis/DB sessions + double-submit/header CSRF token + Argon2id |
-| **Cost at Low/Mid Traffic** | Free tiers have MAU/org limits; B2B org features often trigger paid tiers (\$25–\$100+/mo) | \$0 additional vendor cost; zero per-MAU or per-org tax |
+| **Cost at Low/Mid Traffic** | Free tiers have MAU/org limits; B2B org features often trigger paid tiers (\$25â€“\$100+/mo) | \$0 additional vendor cost; zero per-MAU or per-org tax |
 | **Auditability & DPDP 2023** | User PII lives in external US/EU vendor; harder to guarantee single-click hard deletion | All PII and login `audit_events` live in our own PostgreSQL database under our retention/deletion control |
 | **Vendor Lock-in & Latency** | Extra network hop / JWKS dependency; webhook race conditions on signup | Zero external auth dependency; synchronous transactional user + org creation |
 
@@ -167,16 +167,17 @@ For an Indian B2B SaaS handling sensitive financial/GST documents under **DPDP A
 ## 6. Container Host Comparison (FastAPI + Celery + PaddleOCR)
 
 PaddleOCR + PyMuPDF + FastAPI + Celery have distinct memory profiles:
-- **FastAPI API container**: ~256–512 MB RAM.
-- **Celery + PaddleOCR worker container**: PaddlePaddle + PP-OCRv4 models + PyMuPDF image buffers require **1.5–2.5 GB RAM** under concurrent page rendering (and ~3–4 GB disk for container image with OCR models).
+- **FastAPI API container**: ~256â€“512 MB RAM.
+- **Celery + PaddleOCR worker container**: PaddlePaddle + PP-OCRv4 models + PyMuPDF image buffers require **1.5â€“2.5 GB RAM** under concurrent page rendering (and ~3â€“4 GB disk for container image with OCR models).
 
 | Platform | Memory & Worker Support | Cold Start / Long Tasks | Approx. Monthly Cost (Low Traffic: 1 API + 1 Worker + Redis/PG) | Verdict |
 |---|---|---|---|---|
 | **Render** | Standard web + background worker services. 2 GB RAM ("Standard") is \$25/mo per service; 512 MB ("Starter") is \$7/mo (too small for PaddleOCR). | Always-on; no cold start on paid plans. | API (\$7) + Worker 2 GB (\$25) = **~\$32/mo** (plus managed PG/Redis or Neon/Upstash) | Good, predictable, slightly pricier for 2 GB worker. |
-| **Railway** | Usage-based RAM/CPU up to 32 GB per service; supports API + Celery worker + ClamAV easily in one project. | Always-on or sleepable; fast deploys from monorepo Dockerfiles. | API (0.5 GB) + Worker (2 GB active/burst) ≈ **\$15–\$25/mo** (Hobby \$5 credit + usage) | **Recommended for Staging & Early Prod** (best RAM flexibility per dollar). |
-| **Fly.io** | MicroVMs (`performance`/`shared-cpu` with 2 GB RAM ~$11–$15/mo). Great control, but requires `fly.toml` per process group and manual volume/networking tuning. | Fast boot, but requires careful OOM/swap config for Python ML libs. | API (512 MB ~$3.50) + Worker (2 GB ~$12) ≈ **~\$16–\$20/mo** | Strong alternative if we want Mumbai (`bom`) region proximity. |
-| **Google Cloud Run** | Request-driven serverless containers (up to 32 GB RAM). **Poor fit for Celery workers** pulling from Redis because Cloud Run throttles CPU outside HTTP requests unless "CPU always allocated" is enabled (which costs ~$35–$50/mo for 2 GB). | Cold starts on PaddleOCR model load (10–20s) unless min-instances=1. | API (scale-to-zero ~$0–$5) + Worker (2 GB always-on ~$40+) = **~\$45+/mo** | Not recommended for Celery worker; viable only if refactored to Cloud Tasks HTTP push. |
+| **Railway** | Usage-based RAM/CPU up to 32 GB per service; supports API + Celery worker + ClamAV easily in one project. | Always-on or sleepable; fast deploys from monorepo Dockerfiles. | API (0.5 GB) + Worker (2 GB active/burst) â‰ˆ **\$15â€“\$25/mo** (Hobby \$5 credit + usage) | **Recommended for Staging & Early Prod** (best RAM flexibility per dollar). |
+| **Fly.io** | MicroVMs (`performance`/`shared-cpu` with 2 GB RAM ~$11â€“$15/mo). Great control, but requires `fly.toml` per process group and manual volume/networking tuning. | Fast boot, but requires careful OOM/swap config for Python ML libs. | API (512 MB ~$3.50) + Worker (2 GB ~$12) â‰ˆ **~\$16â€“\$20/mo** | Strong alternative if we want Mumbai (`bom`) region proximity. |
+| **Google Cloud Run** | Request-driven serverless containers (up to 32 GB RAM). **Poor fit for Celery workers** pulling from Redis because Cloud Run throttles CPU outside HTTP requests unless "CPU always allocated" is enabled (which costs ~$35â€“$50/mo for 2 GB). | Cold starts on PaddleOCR model load (10â€“20s) unless min-instances=1. | API (scale-to-zero ~$0â€“$5) + Worker (2 GB always-on ~$40+) = **~\$45+/mo** | Not recommended for Celery worker; viable only if refactored to Cloud Tasks HTTP push. |
 
 ### Recommendation: **Railway** (primary) or **Fly.io (`bom` / Mumbai region)**
-- **Railway** provides the fastest path to deploying separate `api` and `worker` Docker containers with 2+ GB RAM for PaddleOCR at **~\$15–\$25/month** at low traffic, paired with **Vercel** (free/pro for Next.js), **Neon** (managed Postgres), **Upstash** (managed Redis), and **Cloudflare R2** (zero egress fees for S3-compatible storage).
+- **Railway** provides the fastest path to deploying separate `api` and `worker` Docker containers with 2+ GB RAM for PaddleOCR at **~\$15â€“\$25/month** at low traffic, paired with **Vercel** (free/pro for Next.js), **Neon** (managed Postgres), **Upstash** (managed Redis), and **Cloudflare R2** (zero egress fees for S3-compatible storage).
+
 - If low-latency Indian data residency (`bom` Mumbai) is prioritized in production, **Fly.io (`bom`)** + **Neon/RDS (`ap-south-1`)** + **R2** is a drop-in container alternative using the exact same Dockerfiles.

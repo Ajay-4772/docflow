@@ -85,5 +85,5 @@ def export_batch_csv(
     return Response(
         content=csv_text,
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="docflow-invoices.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="vorzon-docs-invoices.csv"'},
     )

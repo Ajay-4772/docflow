@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to DocuFlow will be documented in this file.
+All notable changes to Vorzon Docs will be documented in this file.
 
 ## [1.0.0-phase11] - 2026-12-02
 ### Added
 - Concurrent ASGI load-test harness (`benchmarks/scripts/load_test.py`) with 0-error benchmarks across health, document list, stats, and usage endpoints.
 - Updated `EVALUATION.md` with observed load-test latency/throughput metrics and System Design & Production Readiness Matrix.
-- Added `LAUNCH_CHECKLIST.md` and marked Phases 0–11 complete in `PROJECT_STATUS.md`.
+- Added `LAUNCH_CHECKLIST.md` and marked Phases 0â€“11 complete in `PROJECT_STATUS.md`.
 
 ## [0.11.0-phase10] - 2026-12-02
 ### Added
@@ -52,7 +52,7 @@ All notable changes to DocuFlow will be documented in this file.
 - `DocumentPage` and `OcrResult` models and Alembic migration `0003_phase4_pages_ocr` with `FORCE ROW LEVEL SECURITY`.
 - Preprocessing pipeline (`PyMuPDF` digital PDF text detection & page rendering; `Pillow` EXIF orientation & dimension capping).
 - Swappable `OCRProvider` protocol, `EmbeddedTextOCRProvider`, and `PaddleOCRProvider` + dedicated `infra/docker/worker.Dockerfile`.
-- Celery `docflow.documents.process` task, `POST /api/v1/documents/{id}/process`, and `GET /api/v1/documents/{id}/ocr`.
+- Celery `vorzon_docs.documents.process` task, `POST /api/v1/documents/{id}/process`, and `GET /api/v1/documents/{id}/ocr`.
 
 ## [0.4.0-phase3] - 2026-12-01
 ### Added

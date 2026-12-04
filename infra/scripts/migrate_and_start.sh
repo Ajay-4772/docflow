@@ -11,5 +11,5 @@ else
   alembic upgrade head
 fi
 
-echo "Starting DocuFlow API..."
+echo "Starting Vorzon Docs API..."
 exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
