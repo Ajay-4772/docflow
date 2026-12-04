@@ -62,3 +62,83 @@ class ReviewHistoryOut(BaseModel):
     status: str
     reviews: list[ReviewOut]
     corrections: list[FieldCorrectionOut]
+
+
+class CommentCreateRequest(BaseModel):
+    """Create a comment or threaded reply on a document."""
+
+    body: str = Field(min_length=1, max_length=2000)
+    parent_comment_id: uuid.UUID | None = None
+
+
+class CommentResolveRequest(BaseModel):
+    """Resolve or reopen a comment thread."""
+
+    resolved: bool = True
+
+
+class CommentOut(BaseModel):
+    """Serialized document comment with author metadata."""
+
+    id: uuid.UUID
+    document_id: uuid.UUID
+    author_id: uuid.UUID
+    author_name: str
+    author_email: str
+    parent_comment_id: uuid.UUID | None
+    body: str
+    is_resolved: bool
+    resolved_by: uuid.UUID | None
+    resolved_at: datetime | None
+    created_at: datetime
+
+
+class CommentListOut(BaseModel):
+    """List of comments for a document."""
+
+    document_id: uuid.UUID
+    comments: list[CommentOut]
+
+
+class ApprovalStepInput(BaseModel):
+    """Single step definition in a multi-tier approval workflow."""
+
+    title: str = Field(min_length=1, max_length=120)
+    required_role: Literal["reviewer", "admin", "owner"]
+
+
+class ApprovalWorkflowConfigRequest(BaseModel):
+    """Ordered list of approval steps to assign to a document."""
+
+    steps: list[ApprovalStepInput] = Field(min_length=1, max_length=5)
+
+
+class ApprovalStepDecisionRequest(BaseModel):
+    """Approve or reject the currently active workflow step."""
+
+    decision: Literal["APPROVED", "REJECTED"]
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class ApprovalStepOut(BaseModel):
+    """Serialized multi-tier approval step."""
+
+    id: uuid.UUID
+    step_order: int
+    title: str
+    required_role: str
+    status: str
+    decided_by: uuid.UUID | None
+    decided_by_email: str | None
+    decided_at: datetime | None
+    notes: str | None
+    created_at: datetime
+
+
+class ApprovalWorkflowOut(BaseModel):
+    """Current multi-step approval workflow state for a document."""
+
+    document_id: uuid.UUID
+    document_status: str
+    steps: list[ApprovalStepOut]
+    current_step_order: int | None

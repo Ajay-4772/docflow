@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiFetch, downloadApiFile } from "@/lib/api";
+import { DocumentCollaborationPanel } from "@/components/document-collaboration";
 
 type DocumentDetail = {
   id: string;
@@ -408,6 +409,12 @@ export default function DocumentDetailPage() {
             )}
           </div>
         </div>
+      )}
+      {doc && (
+        <DocumentCollaborationPanel
+          documentId={doc.id}
+          onStatusChange={() => void loadDoc()}
+        />
       )}
     </main>
   );

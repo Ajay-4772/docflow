@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { DocumentCollaborationPanel } from "@/components/document-collaboration";
 
 type BBox = { x1: number; y1: number; x2: number; y2: number };
 
@@ -427,6 +428,13 @@ export default function DocumentReviewPage() {
           </div>
         </section>
       </div>
+
+      {docId && (
+        <DocumentCollaborationPanel
+          documentId={docId}
+          onStatusChange={() => void loadAll()}
+        />
+      )}
     </main>
   );
 }

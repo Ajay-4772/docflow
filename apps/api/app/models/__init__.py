@@ -11,14 +11,16 @@ from app.models.identity import (
     User,
 )
 from app.models.ocr import DocumentPage, OcrResult
-from app.models.review import FieldCorrection, Review
+from app.models.review import ApprovalStep, DocumentComment, FieldCorrection, Review
 from app.models.usage import UsageRecord
 from app.models.validation import ValidationResult
 
 __all__ = [
     "ApiKey",
+    "ApprovalStep",
     "AuditEvent",
     "Document",
+    "DocumentComment",
     "DocumentPage",
     "ExtractedField",
     "ExtractionRun",
