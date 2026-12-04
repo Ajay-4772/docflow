@@ -53,6 +53,7 @@ function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard")) return "Overview";
   if (pathname.startsWith("/documents/upload")) return "Upload";
   if (pathname.startsWith("/documents")) return "Documents";
+  if (pathname.startsWith("/invoices")) return "Issue Invoices";
   if (pathname.startsWith("/exports")) return "Exports";
   if (pathname.startsWith("/settings/usage")) return "Settings";
   if (pathname.startsWith("/settings/team")) return "Team";
@@ -207,6 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebarItems = [
     { href: "/dashboard", label: "Overview", icon: Home },
     { href: "/documents", label: "Documents", icon: FileText },
+    { href: "/invoices", label: "Issue Invoices", icon: Plus },
     {
       href: "/documents?status=NEEDS_REVIEW",
       label: "Review queue",

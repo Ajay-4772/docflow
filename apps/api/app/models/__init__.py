@@ -10,6 +10,7 @@ from app.models.identity import (
     Organization,
     User,
 )
+from app.models.invoice import IssuedInvoice, IssuedInvoiceLine
 from app.models.ocr import DocumentPage, OcrResult
 from app.models.review import ApprovalStep, DocumentComment, FieldCorrection, Review, VendorMemory
 from app.models.usage import UsageRecord
@@ -27,6 +28,8 @@ __all__ = [
     "ExtractionRun",
     "FieldCorrection",
     "Invitation",
+    "IssuedInvoice",
+    "IssuedInvoiceLine",
     "LineItem",
     "Membership",
     "OcrResult",
