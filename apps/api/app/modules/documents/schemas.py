@@ -58,8 +58,28 @@ class DocumentOut(BaseModel):
     subtotal_amount: Decimal | None
     tax_amount: Decimal | None
     total_amount: Decimal | None
+    tags: list[str] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
+
+
+class DocumentTagRequest(BaseModel):
+    """Tag payload for attaching a label to a document."""
+
+    tag: str = Field(min_length=1, max_length=40)
+
+
+class DocumentTagsOut(BaseModel):
+    """Tags attached to a document."""
+
+    document_id: uuid.UUID
+    tags: list[str]
+
+
+class OrgTagsOut(BaseModel):
+    """Distinct tags used across the active organization."""
+
+    tags: list[str]
 
 
 class DocumentDetailOut(DocumentOut):

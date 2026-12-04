@@ -25,6 +25,7 @@ type DocumentDetail = {
   subtotal_amount: string | null;
   tax_amount: string | null;
   total_amount: string | null;
+  tags: string[];
   created_at: string;
 };
 
@@ -80,6 +81,8 @@ export default function DocumentDetailPage() {
   const [validation, setValidation] = useState<ValidationOut | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [newTag, setNewTag] = useState("");
+  const [tagBusy, setTagBusy] = useState(false);
 
   async function loadDoc() {
     if (!params?.id) return;
@@ -128,6 +131,40 @@ export default function DocumentDetailPage() {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
+    }
+  }
+
+  async function handleAddTag(e: React.FormEvent) {
+    e.preventDefault();
+    if (!doc || !newTag.trim()) return;
+    setTagBusy(true);
+    try {
+      const res = await apiFetch<{ tags: string[] }>(`/api/v1/documents/${doc.id}/tags`, {
+        method: "POST",
+        body: JSON.stringify({ tag: newTag.trim() }),
+      });
+      setDoc({ ...doc, tags: res.tags });
+      setNewTag("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add tag");
+    } finally {
+      setTagBusy(false);
+    }
+  }
+
+  async function handleRemoveTag(tag: string) {
+    if (!doc) return;
+    setTagBusy(true);
+    try {
+      const res = await apiFetch<{ tags: string[] }>(
+        `/api/v1/documents/${doc.id}/tags/${encodeURIComponent(tag)}`,
+        { method: "DELETE" },
+      );
+      setDoc({ ...doc, tags: res.tags });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to remove tag");
+    } finally {
+      setTagBusy(false);
     }
   }
 
@@ -220,6 +257,36 @@ export default function DocumentDetailPage() {
                 <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[#115e59]">
                   {doc.status}
                 </span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                {(doc.tags ?? []).map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-soft)]"
+                  >
+                    #{t}
+                    <button
+                      type="button"
+                      disabled={tagBusy}
+                      onClick={() => void handleRemoveTag(t)}
+                      className="text-[var(--ink-muted)] hover:text-rose-600"
+                      aria-label={`Remove tag ${t}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                <form onSubmit={(e) => void handleAddTag(e)} className="inline-flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    placeholder="+ Add tag"
+                    maxLength={40}
+                    className="w-24 rounded-full border border-[var(--border)] bg-white px-2.5 py-0.5 text-[11px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </form>
               </div>
 
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">

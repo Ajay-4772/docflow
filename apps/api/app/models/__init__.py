@@ -1,6 +1,6 @@
 """SQLAlchemy ORM models."""
 
-from app.models.document import Document
+from app.models.document import Document, DocumentTag
 from app.models.extraction import ExtractedField, ExtractionRun, LineItem
 from app.models.identity import (
     ApiKey,
@@ -22,6 +22,7 @@ __all__ = [
     "Document",
     "DocumentComment",
     "DocumentPage",
+    "DocumentTag",
     "ExtractedField",
     "ExtractionRun",
     "FieldCorrection",

@@ -1,6 +1,7 @@
 """Document API routes: presign, confirm, list, detail."""
 
 import uuid
+from datetime import date
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -26,21 +27,29 @@ from app.modules.documents.schemas import (
     DocumentOcrOut,
     DocumentOut,
     DocumentPageOcrOut,
+    DocumentTagRequest,
+    DocumentTagsOut,
     DocumentValidationOut,
     ExtractedFieldOut,
     ExtractionRunOut,
     LineItemOut,
     OcrBlockOut,
+    OrgTagsOut,
     PresignUploadRequest,
     PresignUploadResponse,
     ValidationResultOut,
 )
 from app.modules.documents.service import (
     PRESIGN_TTL_SECONDS,
+    add_document_tag,
     confirm_upload,
     create_presigned_upload,
+    get_document_tags,
     get_document_with_preview,
+    get_tags_map,
     list_documents,
+    list_org_tags,
+    remove_document_tag,
 )
 from app.modules.ocr.pipeline import queue_document_processing
 from app.modules.validation.pipeline import run_validation_pipeline
@@ -95,26 +104,51 @@ def confirm_document_upload(
 def get_documents(
     search: str | None = Query(default=None, max_length=120),
     doc_status: str | None = Query(default=None, alias="status"),
+    tag: str | None = Query(default=None, max_length=40),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     actor: ActorContext = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> DocumentListOut:
-    """List documents for the active organization."""
+    """List documents for the active organization with full-text archive search."""
     items, total = list_documents(
         db,
         organization_id=actor.organization_id,
         search=search,
         doc_status=doc_status,
+        tag=tag,
+        date_from=date_from,
+        date_to=date_to,
         limit=limit,
         offset=offset,
     )
+    tags_map = get_tags_map(
+        db,
+        organization_id=actor.organization_id,
+        document_ids=[d.id for d in items],
+    )
+    out_items: list[DocumentOut] = []
+    for d in items:
+        item = DocumentOut.model_validate(d)
+        item.tags = tags_map.get(d.id, [])
+        out_items.append(item)
     return DocumentListOut(
-        items=[DocumentOut.model_validate(d) for d in items],
+        items=out_items,
         total=total,
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/tags/all", response_model=OrgTagsOut)
+def get_all_org_tags(
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> OrgTagsOut:
+    """Return distinct tags used across the active organization."""
+    return OrgTagsOut(tags=list_org_tags(db, organization_id=actor.organization_id))
 
 
 class DocumentStatsOut(BaseModel):
@@ -190,11 +224,71 @@ def get_document_detail(
         request=request,
     )
     base = DocumentOut.model_validate(doc).model_dump()
+    base["tags"] = get_tags_map(
+        db, organization_id=actor.organization_id, document_ids=[doc.id]
+    ).get(doc.id, [])
     return DocumentDetailOut(
         **base,
         preview_url=preview_url,
         preview_expires_in=PRESIGN_TTL_SECONDS,
     )
+
+
+@router.get("/{document_id}/tags", response_model=DocumentTagsOut)
+def get_doc_tags(
+    document_id: uuid.UUID,
+    actor: ActorContext = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> DocumentTagsOut:
+    """List tags attached to a document."""
+    return DocumentTagsOut(
+        document_id=document_id,
+        tags=get_document_tags(
+            db, document_id=document_id, organization_id=actor.organization_id
+        ),
+    )
+
+
+@router.post(
+    "/{document_id}/tags",
+    response_model=DocumentTagsOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def post_doc_tag(
+    document_id: uuid.UUID,
+    payload: DocumentTagRequest,
+    request: Request,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
+    db: Session = Depends(get_db),
+) -> DocumentTagsOut:
+    """Attach a tag to a document."""
+    tags = add_document_tag(
+        db,
+        document_id=document_id,
+        actor=actor,
+        raw_tag=payload.tag,
+        request=request,
+    )
+    return DocumentTagsOut(document_id=document_id, tags=tags)
+
+
+@router.delete("/{document_id}/tags/{tag}", response_model=DocumentTagsOut)
+def delete_doc_tag(
+    document_id: uuid.UUID,
+    tag: str,
+    request: Request,
+    actor: ActorContext = Depends(require_roles("owner", "admin", "reviewer", "api_key")),
+    db: Session = Depends(get_db),
+) -> DocumentTagsOut:
+    """Remove a tag from a document."""
+    tags = remove_document_tag(
+        db,
+        document_id=document_id,
+        actor=actor,
+        raw_tag=tag,
+        request=request,
+    )
+    return DocumentTagsOut(document_id=document_id, tags=tags)
 
 
 @router.post(

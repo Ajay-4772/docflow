@@ -1,17 +1,19 @@
 """Document upload, confirmation, listing, and signed-URL retrieval service."""
 
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 
 from fastapi import HTTPException, Request, status
-from sqlalchemy import desc, func, or_, select
+from sqlalchemy import asc, desc, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.malware import MalwareScanner, SignatureMalwareScanner
 from app.core.storage import StorageProvider
-from app.models.document import Document
+from app.models.document import Document, DocumentTag
+from app.models.extraction import ExtractedField, LineItem
 from app.models.identity import utcnow
+from app.models.ocr import OcrResult
 from app.modules.audit.service import record_audit_event
 from app.modules.auth.deps import ActorContext
 from app.modules.documents.schemas import (
@@ -188,20 +190,70 @@ def list_documents(
     organization_id: uuid.UUID,
     search: str | None = None,
     doc_status: str | None = None,
+    tag: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     limit: int = 25,
     offset: int = 0,
 ) -> tuple[list[Document], int]:
-    """List documents scoped to organization_id with search, status filter, and pagination."""
+    """List documents scoped to organization_id with full-text search, tag, date, and status."""
     filters = [Document.organization_id == organization_id]
     if doc_status:
         filters.append(Document.status == doc_status)
-    if search:
+    if date_from is not None:
+        filters.append(Document.invoice_date >= date_from)
+    if date_to is not None:
+        filters.append(Document.invoice_date <= date_to)
+    if tag and tag.strip():
+        norm_tag = _normalize_tag(tag)
+        filters.append(
+            exists(
+                select(DocumentTag.id).where(
+                    DocumentTag.document_id == Document.id,
+                    DocumentTag.organization_id == organization_id,
+                    DocumentTag.tag == norm_tag,
+                )
+            )
+        )
+    if search and search.strip():
         pattern = f"%{search.strip()}%"
         filters.append(
             or_(
                 Document.original_filename.ilike(pattern),
                 Document.vendor_name.ilike(pattern),
+                Document.vendor_gstin.ilike(pattern),
                 Document.invoice_number.ilike(pattern),
+                exists(
+                    select(OcrResult.id).where(
+                        OcrResult.document_id == Document.id,
+                        OcrResult.organization_id == organization_id,
+                        OcrResult.text.ilike(pattern),
+                    )
+                ),
+                exists(
+                    select(LineItem.id).where(
+                        LineItem.document_id == Document.id,
+                        LineItem.organization_id == organization_id,
+                        or_(
+                            LineItem.description.ilike(pattern),
+                            LineItem.hsn_sac.ilike(pattern),
+                        ),
+                    )
+                ),
+                exists(
+                    select(ExtractedField.id).where(
+                        ExtractedField.document_id == Document.id,
+                        ExtractedField.organization_id == organization_id,
+                        ExtractedField.field_value.ilike(pattern),
+                    )
+                ),
+                exists(
+                    select(DocumentTag.id).where(
+                        DocumentTag.document_id == Document.id,
+                        DocumentTag.organization_id == organization_id,
+                        DocumentTag.tag.ilike(pattern),
+                    )
+                ),
             )
         )
 
@@ -254,3 +306,159 @@ def get_document_with_preview(
     )
     db.commit()
     return doc, preview_url
+
+
+def _normalize_tag(raw: str) -> str:
+    cleaned = "-".join(raw.strip().lower().split())
+    if not cleaned:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Tag cannot be empty",
+        )
+    return cleaned[:40]
+
+
+def get_tags_map(
+    db: Session, *, organization_id: uuid.UUID, document_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[str]]:
+    """Batch-load sorted tags for a list of documents."""
+    if not document_ids:
+        return {}
+    rows = db.execute(
+        select(DocumentTag.document_id, DocumentTag.tag)
+        .where(
+            DocumentTag.organization_id == organization_id,
+            DocumentTag.document_id.in_(document_ids),
+        )
+        .order_by(asc(DocumentTag.tag))
+    ).all()
+    out: dict[uuid.UUID, list[str]] = {}
+    for doc_id, tag_val in rows:
+        out.setdefault(doc_id, []).append(str(tag_val))
+    return out
+
+
+def list_org_tags(db: Session, *, organization_id: uuid.UUID) -> list[str]:
+    """Return distinct sorted tags used in the organization."""
+    rows = db.scalars(
+        select(DocumentTag.tag)
+        .where(DocumentTag.organization_id == organization_id)
+        .distinct()
+        .order_by(asc(DocumentTag.tag))
+    ).all()
+    return [str(t) for t in rows]
+
+
+def get_document_tags(
+    db: Session, *, document_id: uuid.UUID, organization_id: uuid.UUID
+) -> list[str]:
+    """Return sorted tags for a single org-scoped document."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    return get_tags_map(db, organization_id=organization_id, document_ids=[doc.id]).get(doc.id, [])
+
+
+def add_document_tag(
+    db: Session,
+    *,
+    document_id: uuid.UUID,
+    actor: ActorContext,
+    raw_tag: str,
+    request: Request | None = None,
+) -> list[str]:
+    """Attach a normalized tag to a document (idempotent) and record an audit event."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    norm = _normalize_tag(raw_tag)
+    existing = db.scalar(
+        select(DocumentTag).where(
+            DocumentTag.document_id == doc.id,
+            DocumentTag.organization_id == actor.organization_id,
+            DocumentTag.tag == norm,
+        )
+    )
+    if existing is None:
+        db.add(
+            DocumentTag(
+                id=uuid.uuid4(),
+                organization_id=actor.organization_id,
+                document_id=doc.id,
+                tag=norm,
+                created_by=actor.user_id,
+            )
+        )
+        record_audit_event(
+            db,
+            event_type="document.tag_add",
+            organization_id=actor.organization_id,
+            actor_user_id=actor.user_id,
+            actor_api_key_id=actor.api_key_id,
+            resource_type="document",
+            resource_id=doc.id,
+            request=request,
+            metadata={"tag": norm},
+        )
+        db.commit()
+
+    return get_tags_map(db, organization_id=actor.organization_id, document_ids=[doc.id]).get(
+        doc.id, []
+    )
+
+
+def remove_document_tag(
+    db: Session,
+    *,
+    document_id: uuid.UUID,
+    actor: ActorContext,
+    raw_tag: str,
+    request: Request | None = None,
+) -> list[str]:
+    """Remove a tag from a document and record an audit event."""
+    doc = db.scalar(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == actor.organization_id,
+        )
+    )
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    norm = _normalize_tag(raw_tag)
+    existing = db.scalar(
+        select(DocumentTag).where(
+            DocumentTag.document_id == doc.id,
+            DocumentTag.organization_id == actor.organization_id,
+            DocumentTag.tag == norm,
+        )
+    )
+    if existing is not None:
+        db.delete(existing)
+        record_audit_event(
+            db,
+            event_type="document.tag_remove",
+            organization_id=actor.organization_id,
+            actor_user_id=actor.user_id,
+            actor_api_key_id=actor.api_key_id,
+            resource_type="document",
+            resource_id=doc.id,
+            request=request,
+            metadata={"tag": norm},
+        )
+        db.commit()
+
+    return get_tags_map(db, organization_id=actor.organization_id, document_ids=[doc.id]).get(
+        doc.id, []
+    )

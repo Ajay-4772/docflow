@@ -13,6 +13,7 @@ type DocumentItem = {
   invoice_number: string | null;
   total_amount: string | null;
   currency: string;
+  tags: string[];
   created_at: string;
 };
 
@@ -72,8 +73,12 @@ function statusPill(status: string) {
 
 export default function DocumentsListPage() {
   const [data, setData] = useState<DocumentListResponse | null>(null);
+  const [orgTags, setOrgTags] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -81,7 +86,14 @@ export default function DocumentsListPage() {
   const [bulkNotice, setBulkNotice] = useState<string | null>(null);
   const limit = 20;
 
-  async function loadDocuments(nextOffset = offset, nextStatus = statusFilter, nextSearch = search) {
+  async function loadDocuments(
+    nextOffset = offset,
+    nextStatus = statusFilter,
+    nextSearch = search,
+    nextTag = tagFilter,
+    nextFrom = dateFrom,
+    nextTo = dateTo,
+  ) {
     setError(null);
     const params = new URLSearchParams({
       limit: String(limit),
@@ -89,6 +101,9 @@ export default function DocumentsListPage() {
     });
     if (nextSearch.trim()) params.set("search", nextSearch.trim());
     if (nextStatus) params.set("status", nextStatus);
+    if (nextTag) params.set("tag", nextTag);
+    if (nextFrom) params.set("date_from", nextFrom);
+    if (nextTo) params.set("date_to", nextTo);
     try {
       const res = await apiFetch<DocumentListResponse>(`/api/v1/documents?${params.toString()}`);
       setData(res);
@@ -101,16 +116,21 @@ export default function DocumentsListPage() {
     const sp = new URLSearchParams(window.location.search);
     const initialStatus = sp.get("status") ?? "";
     const initialSearch = sp.get("search") ?? "";
+    const initialTag = sp.get("tag") ?? "";
     setStatusFilter(initialStatus);
     setSearch(initialSearch);
-    void loadDocuments(0, initialStatus, initialSearch);
+    setTagFilter(initialTag);
+    void loadDocuments(0, initialStatus, initialSearch, initialTag, "", "");
+    void apiFetch<{ tags: string[] }>("/api/v1/documents/tags/all")
+      .then((res) => setOrgTags(res.tags))
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    void loadDocuments(offset, statusFilter, search);
+    void loadDocuments(offset, statusFilter, search, tagFilter, dateFrom, dateTo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offset, statusFilter]);
+  }, [offset, statusFilter, tagFilter, dateFrom, dateTo]);
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) =>
@@ -188,23 +208,47 @@ export default function DocumentsListPage() {
 
       <div className="surface-card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-          <div className="relative w-full max-w-xs">
+          <div className="relative w-full max-w-md">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]"
               aria-hidden="true"
             />
             <input
               type="text"
-              placeholder="Search vendor or invoice number"
+              placeholder="Search OCR text, vendor, GSTIN, invoice #, line items, tags..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   setOffset(0);
-                  void loadDocuments(0, statusFilter, search);
+                  void loadDocuments(0, statusFilter, search, tagFilter, dateFrom, dateTo);
                 }
               }}
               className="w-full rounded-lg border border-[var(--border)] bg-white py-1.5 pl-8 pr-3 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="date"
+              aria-label="Invoice date from"
+              value={dateFrom}
+              onChange={(e) => {
+                setOffset(0);
+                setDateFrom(e.target.value);
+              }}
+              className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 text-xs text-[var(--ink-soft)]"
+            />
+            <span className="text-xs text-[var(--ink-muted)]">to</span>
+            <input
+              type="date"
+              aria-label="Invoice date to"
+              value={dateTo}
+              onChange={(e) => {
+                setOffset(0);
+                setDateTo(e.target.value);
+              }}
+              className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 text-xs text-[var(--ink-soft)]"
             />
           </div>
 
@@ -228,6 +272,43 @@ export default function DocumentsListPage() {
             ))}
           </div>
         </div>
+
+        {orgTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[#fafbfa] px-5 py-2.5 text-xs">
+            <span className="mr-1 text-[11px] font-medium text-[var(--ink-muted)]">Tags:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setOffset(0);
+                setTagFilter("");
+              }}
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                tagFilter === ""
+                  ? "bg-[var(--accent)] text-white"
+                  : "border border-[var(--border)] bg-white text-[var(--ink-soft)] hover:bg-[var(--bg-soft)]"
+              }`}
+            >
+              All
+            </button>
+            {orgTags.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  setOffset(0);
+                  setTagFilter(tagFilter === t ? "" : t);
+                }}
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                  tagFilter === t
+                    ? "bg-[var(--accent)] text-white"
+                    : "border border-[var(--border)] bg-white text-[var(--ink-soft)] hover:bg-[var(--bg-soft)]"
+                }`}
+              >
+                #{t}
+              </button>
+            ))}
+          </div>
+        )}
 
         {selectedIds.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--accent-soft)]/50 px-5 py-2.5 text-xs">
@@ -313,9 +394,23 @@ export default function DocumentsListPage() {
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f3f5f3] text-[11px] font-semibold text-[var(--ink-muted)]">
                         {initials(doc.vendor_name ?? doc.original_filename)}
                       </span>
-                      <span className="font-medium text-[var(--ink)]">
-                        {doc.vendor_name ?? doc.original_filename}
-                      </span>
+                      <div>
+                        <span className="font-medium text-[var(--ink)]">
+                          {doc.vendor_name ?? doc.original_filename}
+                        </span>
+                        {doc.tags && doc.tags.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {doc.tags.map((t) => (
+                              <span
+                                key={t}
+                                className="rounded bg-[var(--bg-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ink-muted)]"
+                              >
+                                #{t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="px-5 py-3.5 font-mono text-[var(--ink-muted)]">
