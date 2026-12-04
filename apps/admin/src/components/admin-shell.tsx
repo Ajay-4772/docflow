@@ -296,42 +296,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </svg>
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => router.back()}
-                aria-label="Back"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#e5e9e4] text-[#4b5563] hover:bg-[#f5f7f4]"
-              >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M8.5 3.5L5 7l3.5 3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => router.forward()}
-                aria-label="Forward"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#e5e9e4] text-[#4b5563] hover:bg-[#f5f7f4]"
-              >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M5.5 3.5L9 7l-3.5 3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <span className="hidden sm:block h-4 w-px bg-[#e5e9e4]" />
             <span className="text-sm font-semibold text-[#111827]">{pageTitle}</span>
           </div>
 

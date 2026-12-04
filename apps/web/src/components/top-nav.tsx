@@ -2,8 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
-  ArrowRight,
   Bell,
   Download,
   FileText,
@@ -357,26 +355,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex items-center gap-1" aria-label="History navigation">
-              <button
-                type="button"
-                aria-label="Go back"
-                onClick={() => router.back()}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-white text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Go forward"
-                onClick={() => router.forward()}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-white text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]"
-              >
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <h2 className="pl-1 text-sm font-semibold text-[var(--ink)]">{pageTitle(pathname)}</h2>
+            <h2 className="text-sm font-semibold text-[var(--ink)]">{pageTitle(pathname)}</h2>
           </div>
 
           <div className="flex items-center gap-2">
